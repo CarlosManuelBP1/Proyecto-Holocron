@@ -1,0 +1,39 @@
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Gradle, Kotlin y artefactos de compilacion
+.gradle/
+.gradle-user/
+.kotlin/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuracion local del SDK y de Gradle
+local.properties
+gradle.properties.local
+
+# Credenciales, secretos y firma
+.env
+.env.*
+secrets.properties
+keystore.properties
+signing.properties
+google-services.json
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Reportes y archivos temporales
+*.log
+*.tmp
+*.swp
