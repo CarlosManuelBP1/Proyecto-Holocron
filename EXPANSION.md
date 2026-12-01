@@ -58,6 +58,10 @@ Comando final obligatorio:
 
 Resultado real del 1 de diciembre de 2026: `BUILD SUCCESSFUL`; **27 pruebas**, 0 fallos y 0 errores; `assembleDebug` correcto; `lintDebug` correcto. Lint informó 20 advertencias no bloqueantes ya presentes (versiones disponibles, colores de plantilla sin uso y una etiqueta redundante del manifiesto); no se cambiaron dependencias ni recursos fuera del alcance para silenciarlas.
 
+## Pruebas físicas comprobadas
+
+Hasta este cierre no se han reportado pruebas físicas realizadas sobre los cuatro módulos nuevos ni sobre la Home ampliada. Las comprobaciones físicas documentadas en `README.md` y `ANALISIS.md` corresponden a la versión académica anterior, no a esta expansión. Por tanto, no se declara como exitosa ninguna validación manual de la Fase 4.
+
 ## Validación manual pendiente
 
 Estas comprobaciones requieren Android Studio o un dispositivo y no se declaran realizadas:
@@ -77,3 +81,11 @@ Estas comprobaciones requieren Android Studio o un dispositivo y no se declaran 
 - Los enlaces relacionados muestran el tipo y el id antes de abrirse; resolver nombres anticipadamente produciría peticiones N+1.
 - No hay detalle de película porque no formaba parte de la expansión solicitada.
 - No se incorporaron imágenes, caché local, bonus nuevos ni cambios en `ANALISIS.md`.
+
+## Mejoras futuras
+
+Sin formar parte de la implementación actual, quedan registradas para una fase posterior:
+
+- Resolver bajo demanda los nombres reales de los recursos relacionados, evitando consultas N+1.
+- Incorporar una caché temporal exclusivamente en memoria para reutilizar relaciones ya consultadas, sin persistencia local.
+- Mejorar la presentación visual de categorías, tarjetas y relaciones sin añadir recursos gráficos externos ni afectar la arquitectura.
