@@ -7,17 +7,37 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sta.holocron.ui.detalle.DetalleScreen
+import com.sta.holocron.ui.especies.EspecieDetalleScreen
+import com.sta.holocron.ui.especies.EspeciesScreen
 import com.sta.holocron.ui.home.HomeScreen
+import com.sta.holocron.ui.naves.NaveDetalleScreen
+import com.sta.holocron.ui.naves.NavesScreen
 import com.sta.holocron.ui.peliculas.PeliculasScreen
 import com.sta.holocron.ui.personajes.PersonajesScreen
+import com.sta.holocron.ui.planetas.PlanetaDetalleScreen
+import com.sta.holocron.ui.planetas.PlanetasScreen
+import com.sta.holocron.ui.vehiculos.VehiculoDetalleScreen
+import com.sta.holocron.ui.vehiculos.VehiculosScreen
 
 private object Rutas {
     const val HOME = "home"
     const val PERSONAJES = "personajes"
     const val PELICULAS = "peliculas"
     const val DETALLE = "detalle/{id}"
+    const val PLANETAS = "planetas"
+    const val PLANETA = "planeta/{id}"
+    const val NAVES = "naves"
+    const val NAVE = "nave/{id}"
+    const val VEHICULOS = "vehiculos"
+    const val VEHICULO = "vehiculo/{id}"
+    const val ESPECIES = "especies"
+    const val ESPECIE = "especie/{id}"
 
     fun detalle(id: Int): String = "detalle/$id"
+    fun planeta(id: Int) = "planeta/$id"
+    fun nave(id: Int) = "nave/$id"
+    fun vehiculo(id: Int) = "vehiculo/$id"
+    fun especie(id: Int) = "especie/$id"
 }
 
 @Composable
@@ -32,6 +52,10 @@ fun HolocronNavHost() {
             HomeScreen(
                 onPersonajes = { navController.navigate(Rutas.PERSONAJES) },
                 onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                onPlanetas = { navController.navigate(Rutas.PLANETAS) },
+                onNaves = { navController.navigate(Rutas.NAVES) },
+                onVehiculos = { navController.navigate(Rutas.VEHICULOS) },
+                onEspecies = { navController.navigate(Rutas.ESPECIES) },
             )
         }
         composable(Rutas.PERSONAJES) {
@@ -54,6 +78,42 @@ fun HolocronNavHost() {
         }
         composable(Rutas.PELICULAS) {
             PeliculasScreen(onVolver = navController::popBackStack)
+        }
+        composable(Rutas.PLANETAS) {
+            PlanetasScreen(
+                onVolver = navController::popBackStack,
+                onDetalle = { id -> navController.navigate(Rutas.planeta(id)) },
+            )
+        }
+        composable(Rutas.NAVES) {
+            NavesScreen(
+                onVolver = navController::popBackStack,
+                onDetalle = { id -> navController.navigate(Rutas.nave(id)) },
+            )
+        }
+        composable(Rutas.VEHICULOS) {
+            VehiculosScreen(
+                onVolver = navController::popBackStack,
+                onDetalle = { id -> navController.navigate(Rutas.vehiculo(id)) },
+            )
+        }
+        composable(Rutas.ESPECIES) {
+            EspeciesScreen(
+                onVolver = navController::popBackStack,
+                onDetalle = { id -> navController.navigate(Rutas.especie(id)) },
+            )
+        }
+        composable(Rutas.PLANETA, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+            entry.arguments?.getInt("id")?.let { PlanetaDetalleScreen(it, navController::popBackStack) }
+        }
+        composable(Rutas.NAVE, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+            entry.arguments?.getInt("id")?.let { NaveDetalleScreen(it, navController::popBackStack) }
+        }
+        composable(Rutas.VEHICULO, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+            entry.arguments?.getInt("id")?.let { VehiculoDetalleScreen(it, navController::popBackStack) }
+        }
+        composable(Rutas.ESPECIE, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+            entry.arguments?.getInt("id")?.let { EspecieDetalleScreen(it, navController::popBackStack) }
         }
     }
 }
