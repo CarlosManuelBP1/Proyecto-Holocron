@@ -1,0 +1,35 @@
+package com.sta.holocron.ui.vehiculos
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sta.holocron.data.model.Vehiculo
+import com.sta.holocron.ui.universo.BloqueDetalle
+import com.sta.holocron.ui.universo.CatalogoScreen
+import com.sta.holocron.ui.universo.DetalleCatalogoScreen
+import com.sta.holocron.ui.universo.TarjetaCatalogo
+
+@Composable
+fun VehiculosScreen(onVolver: () -> Unit, onDetalle: (Int) -> Unit, viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory)) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.cargarInicial() }
+    CatalogoScreen("Vehículos", state, Vehiculo::id, onVolver, viewModel::buscar, viewModel::cargarMas, viewModel::reintentar) {
+        vehiculo -> TarjetaCatalogo(vehiculo.nombre, vehiculo.modelo) { onDetalle(vehiculo.id) }
+    }
+}
+
+@Composable
+fun VehiculoDetalleScreen(id: Int, onVolver: () -> Unit, viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory)) {
+    val state by viewModel.detalleState.collectAsStateWithLifecycle()
+    LaunchedEffect(id) { viewModel.cargarDetalle(id) }
+    DetalleCatalogoScreen("Detalle del vehículo", state, onVolver, viewModel::reintentarDetalle) {
+        BloqueDetalle(it.nombre, listOf(
+            "Modelo" to it.modelo, "Fabricante" to it.fabricante, "Clase" to it.clase,
+            "Longitud (m)" to it.longitud, "Velocidad atmosférica" to it.velocidad,
+            "Tripulación" to it.tripulacion, "Pasajeros" to it.pasajeros,
+            "Carga (kg)" to it.capacidadCarga, "Coste (créditos)" to it.coste,
+        ))
+    }
+}
