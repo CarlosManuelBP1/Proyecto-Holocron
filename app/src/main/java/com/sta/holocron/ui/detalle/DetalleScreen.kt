@@ -29,11 +29,17 @@ import com.sta.holocron.ui.format.formatearAnioNacimiento
 import com.sta.holocron.ui.format.formatearGenero
 import com.sta.holocron.ui.format.formatearMasaKg
 import com.sta.holocron.ui.format.textoPresentable
+import com.sta.holocron.ui.universo.SeccionRelaciones
 
 @Composable
 fun DetalleScreen(
     id: Int,
     onVolver: () -> Unit,
+    onPlaneta: (Int) -> Unit,
+    onEspecie: (Int) -> Unit,
+    onVehiculo: (Int) -> Unit,
+    onNave: (Int) -> Unit,
+    onPeliculas: () -> Unit,
     viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,6 +61,11 @@ fun DetalleScreen(
             is DetalleUiState.Success -> DetalleContent(
                 detalle = current.detalle,
                 modifier = Modifier.padding(innerPadding),
+                onPlaneta = onPlaneta,
+                onEspecie = onEspecie,
+                onVehiculo = onVehiculo,
+                onNave = onNave,
+                onPeliculas = onPeliculas,
             )
         }
     }
@@ -64,6 +75,11 @@ fun DetalleScreen(
 private fun DetalleContent(
     detalle: DetallePersonaje,
     modifier: Modifier = Modifier,
+    onPlaneta: (Int) -> Unit,
+    onEspecie: (Int) -> Unit,
+    onVehiculo: (Int) -> Unit,
+    onNave: (Int) -> Unit,
+    onPeliculas: () -> Unit,
 ) {
     LazyColumn(
         modifier = modifier
@@ -110,6 +126,29 @@ private fun DetalleContent(
             Text(
                 text = "• $titulo",
                 modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+        item {
+            SeccionRelaciones(
+                "Planeta natal",
+                detalle.planetaNatalId?.let { planeta -> listOf("Abrir ${detalle.planetaNatal}" to { onPlaneta(planeta) }) }
+                    ?: emptyList(),
+            )
+            SeccionRelaciones(
+                "Especies",
+                detalle.especiesIds.map { especie -> "Especie #$especie" to { onEspecie(especie) } },
+            )
+            SeccionRelaciones(
+                "Vehículos",
+                detalle.vehiculosIds.map { vehiculo -> "Vehículo #$vehiculo" to { onVehiculo(vehiculo) } },
+            )
+            SeccionRelaciones(
+                "Naves",
+                detalle.navesIds.map { nave -> "Nave #$nave" to { onNave(nave) } },
+            )
+            SeccionRelaciones(
+                "Archivo de películas",
+                if (detalle.peliculasIds.isEmpty()) emptyList() else listOf("Ver todas las películas" to onPeliculas),
             )
         }
         item { HorizontalDivider(Modifier.padding(vertical = 16.dp)) }

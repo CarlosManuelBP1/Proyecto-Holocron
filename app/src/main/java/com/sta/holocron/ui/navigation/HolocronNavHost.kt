@@ -73,6 +73,11 @@ fun HolocronNavHost() {
                 DetalleScreen(
                     id = id,
                     onVolver = navController::popBackStack,
+                    onPlaneta = { navController.navigate(Rutas.planeta(it)) },
+                    onEspecie = { navController.navigate(Rutas.especie(it)) },
+                    onVehiculo = { navController.navigate(Rutas.vehiculo(it)) },
+                    onNave = { navController.navigate(Rutas.nave(it)) },
+                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
                 )
             }
         }
@@ -104,16 +109,45 @@ fun HolocronNavHost() {
             )
         }
         composable(Rutas.PLANETA, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            entry.arguments?.getInt("id")?.let { PlanetaDetalleScreen(it, navController::popBackStack) }
+            entry.arguments?.getInt("id")?.let { id ->
+                PlanetaDetalleScreen(
+                    id = id,
+                    onVolver = navController::popBackStack,
+                    onPersonaje = { navController.navigate(Rutas.detalle(it)) },
+                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                )
+            }
         }
         composable(Rutas.NAVE, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            entry.arguments?.getInt("id")?.let { NaveDetalleScreen(it, navController::popBackStack) }
+            entry.arguments?.getInt("id")?.let { id ->
+                NaveDetalleScreen(
+                    id = id,
+                    onVolver = navController::popBackStack,
+                    onPersonaje = { navController.navigate(Rutas.detalle(it)) },
+                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                )
+            }
         }
         composable(Rutas.VEHICULO, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            entry.arguments?.getInt("id")?.let { VehiculoDetalleScreen(it, navController::popBackStack) }
+            entry.arguments?.getInt("id")?.let { id ->
+                VehiculoDetalleScreen(
+                    id = id,
+                    onVolver = navController::popBackStack,
+                    onPersonaje = { navController.navigate(Rutas.detalle(it)) },
+                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                )
+            }
         }
         composable(Rutas.ESPECIE, listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            entry.arguments?.getInt("id")?.let { EspecieDetalleScreen(it, navController::popBackStack) }
+            entry.arguments?.getInt("id")?.let { id ->
+                EspecieDetalleScreen(
+                    id = id,
+                    onVolver = navController::popBackStack,
+                    onPlaneta = { navController.navigate(Rutas.planeta(it)) },
+                    onPersonaje = { navController.navigate(Rutas.detalle(it)) },
+                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                )
+            }
         }
     }
 }

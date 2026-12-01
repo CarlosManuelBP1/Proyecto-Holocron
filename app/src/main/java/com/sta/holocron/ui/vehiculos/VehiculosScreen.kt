@@ -1,6 +1,7 @@
 package com.sta.holocron.ui.vehiculos
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -10,6 +11,7 @@ import com.sta.holocron.ui.universo.BloqueDetalle
 import com.sta.holocron.ui.universo.CatalogoScreen
 import com.sta.holocron.ui.universo.DetalleCatalogoScreen
 import com.sta.holocron.ui.universo.TarjetaCatalogo
+import com.sta.holocron.ui.universo.SeccionRelaciones
 
 @Composable
 fun VehiculosScreen(onVolver: () -> Unit, onDetalle: (Int) -> Unit, viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory)) {
@@ -21,15 +23,25 @@ fun VehiculosScreen(onVolver: () -> Unit, onDetalle: (Int) -> Unit, viewModel: V
 }
 
 @Composable
-fun VehiculoDetalleScreen(id: Int, onVolver: () -> Unit, viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory)) {
+fun VehiculoDetalleScreen(
+    id: Int,
+    onVolver: () -> Unit,
+    onPersonaje: (Int) -> Unit,
+    onPeliculas: () -> Unit,
+    viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory),
+) {
     val state by viewModel.detalleState.collectAsStateWithLifecycle()
     LaunchedEffect(id) { viewModel.cargarDetalle(id) }
     DetalleCatalogoScreen("Detalle del vehículo", state, onVolver, viewModel::reintentarDetalle) {
-        BloqueDetalle(it.nombre, listOf(
+        Column {
+            BloqueDetalle(it.nombre, listOf(
             "Modelo" to it.modelo, "Fabricante" to it.fabricante, "Clase" to it.clase,
             "Longitud (m)" to it.longitud, "Velocidad atmosférica" to it.velocidad,
             "Tripulación" to it.tripulacion, "Pasajeros" to it.pasajeros,
             "Carga (kg)" to it.capacidadCarga, "Coste (créditos)" to it.coste,
-        ))
+            ))
+            SeccionRelaciones("Pilotos", it.pilotosIds.map { piloto -> "Personaje #$piloto" to { onPersonaje(piloto) } })
+            SeccionRelaciones("Películas", if (it.peliculasIds.isEmpty()) emptyList() else listOf("Ver películas relacionadas" to onPeliculas))
+        }
     }
 }

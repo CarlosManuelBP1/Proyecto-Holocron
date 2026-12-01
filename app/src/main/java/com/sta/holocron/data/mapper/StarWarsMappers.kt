@@ -53,6 +53,7 @@ fun PersonajeDto.toDetalle(
     genero = gender,
     planetaNatal = planeta,
     peliculas = peliculas,
+    peliculasIds = films.idsDesdeUrls(),
     planetaNatalId = runCatching { homeworld.idDesdeUrl() }.getOrNull(),
     especiesIds = species.idsDesdeUrls(),
     vehiculosIds = vehicles.idsDesdeUrls(),

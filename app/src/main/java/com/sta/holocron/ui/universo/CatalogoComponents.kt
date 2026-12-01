@@ -188,3 +188,20 @@ fun BloqueDetalle(nombre: String, campos: List<Pair<String, String?>>) {
         }
     }
 }
+
+@Composable
+fun SeccionRelaciones(
+    titulo: String,
+    relaciones: List<Pair<String, () -> Unit>>,
+) {
+    if (relaciones.isEmpty()) return
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        relaciones.forEach { (etiqueta, accion) ->
+            Button(onClick = accion, modifier = Modifier.fillMaxWidth()) { Text(etiqueta) }
+        }
+    }
+}
