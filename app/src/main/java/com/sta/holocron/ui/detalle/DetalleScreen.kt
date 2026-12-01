@@ -24,6 +24,11 @@ import com.sta.holocron.data.model.DetallePersonaje
 import com.sta.holocron.ui.components.ErrorView
 import com.sta.holocron.ui.components.HolocronTopBar
 import com.sta.holocron.ui.components.LoadingView
+import com.sta.holocron.ui.format.formatearAlturaCm
+import com.sta.holocron.ui.format.formatearAnioNacimiento
+import com.sta.holocron.ui.format.formatearGenero
+import com.sta.holocron.ui.format.formatearMasaKg
+import com.sta.holocron.ui.format.textoPresentable
 
 @Composable
 fun DetalleScreen(
@@ -86,11 +91,11 @@ private fun DetalleContent(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    DatoDetalle("Altura", detalle.alturaCm?.let { "$it cm" })
-                    DatoDetalle("Peso", detalle.masaKg?.let { "$it kg" })
-                    DatoDetalle("Nacimiento", detalle.anioNacimiento.textoPresentable())
-                    DatoDetalle("Género", detalle.genero.textoPresentable())
-                    DatoDetalle("Planeta natal", detalle.planetaNatal.textoPresentable())
+                    DatoDetalle("Altura", formatearAlturaCm(detalle.alturaCm))
+                    DatoDetalle("Peso", formatearMasaKg(detalle.masaKg))
+                    DatoDetalle("Nacimiento", formatearAnioNacimiento(detalle.anioNacimiento))
+                    DatoDetalle("Género", formatearGenero(detalle.genero))
+                    DatoDetalle("Planeta natal", textoPresentable(detalle.planetaNatal))
                 }
             }
         }
@@ -114,17 +119,10 @@ private fun DetalleContent(
 @Composable
 private fun DatoDetalle(
     etiqueta: String,
-    valor: String?,
+    valor: String,
 ) {
     Text(
-        text = "$etiqueta: ${valor ?: "Desconocido"}",
+        text = "$etiqueta: $valor",
         style = MaterialTheme.typography.bodyLarge,
     )
 }
-
-private fun String.textoPresentable(): String =
-    if (equals("unknown", ignoreCase = true) || equals("n/a", ignoreCase = true)) {
-        "Desconocido"
-    } else {
-        this
-    }

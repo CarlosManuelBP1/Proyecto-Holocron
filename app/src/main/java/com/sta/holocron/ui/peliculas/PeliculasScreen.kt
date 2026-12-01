@@ -22,6 +22,7 @@ import com.sta.holocron.data.model.Pelicula
 import com.sta.holocron.ui.components.ErrorView
 import com.sta.holocron.ui.components.HolocronTopBar
 import com.sta.holocron.ui.components.LoadingView
+import com.sta.holocron.ui.format.formatearFechaEstreno
 
 @Composable
 fun PeliculasScreen(
@@ -77,8 +78,14 @@ private fun ListaPeliculas(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text("Director: ${pelicula.director}")
-                    Text("Estreno: ${pelicula.fechaEstreno}")
+                    Text(
+                        text = "Director: ${pelicula.director}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Estreno: ${formatearFechaEstreno(pelicula.fechaEstreno)}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }

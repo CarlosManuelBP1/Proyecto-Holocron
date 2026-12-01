@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -35,7 +36,10 @@ import com.sta.holocron.data.model.Personaje
 import com.sta.holocron.ui.components.EmptyView
 import com.sta.holocron.ui.components.ErrorView
 import com.sta.holocron.ui.components.HolocronTopBar
+import com.sta.holocron.ui.components.IndicadorNavegacion
+import com.sta.holocron.ui.components.LimpiarIcon
 import com.sta.holocron.ui.components.LoadingView
+import com.sta.holocron.ui.format.formatearGenero
 
 @Composable
 fun PersonajesScreen(
@@ -58,6 +62,10 @@ fun PersonajesScreen(
                 consulta = consulta,
                 onConsultaChange = { consulta = it },
                 onBuscar = { viewModel.buscar(consulta) },
+                onLimpiar = {
+                    consulta = ""
+                    viewModel.buscar("")
+                },
             )
 
             Box(modifier = Modifier.weight(1f)) {
@@ -86,6 +94,7 @@ private fun BusquedaPersonajes(
     consulta: String,
     onConsultaChange: (String) -> Unit,
     onBuscar: () -> Unit,
+    onLimpiar: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -101,6 +110,15 @@ private fun BusquedaPersonajes(
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onBuscar() }),
+            trailingIcon = if (consulta.isNotEmpty()) {
+                {
+                    IconButton(onClick = onLimpiar) {
+                        LimpiarIcon()
+                    }
+                }
+            } else {
+                null
+            },
             modifier = Modifier.weight(1f),
         )
         Button(onClick = onBuscar) {
@@ -172,23 +190,23 @@ private fun PersonajeCard(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = personaje.nombre,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = "Género: ${personaje.genero.textoPresentable()}",
-                modifier = Modifier.padding(top = 4.dp),
-            )
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = personaje.nombre,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "Género: ${formatearGenero(personaje.genero)}",
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IndicadorNavegacion(modifier = Modifier.padding(start = 12.dp))
         }
     }
 }
-
-private fun String.textoPresentable(): String =
-    if (equals("unknown", ignoreCase = true) || equals("n/a", ignoreCase = true)) {
-        "Desconocido"
-    } else {
-        this
-    }

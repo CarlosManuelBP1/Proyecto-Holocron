@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sta.holocron.ui.theme.HolocronTheme
+import com.sta.holocron.ui.components.SimboloHolocron
 
 @Composable
 fun HomeScreen(
@@ -34,6 +35,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            SimboloHolocron(modifier = Modifier.padding(bottom = 28.dp))
             Text(
                 text = "HOLOCRÓN GALÁCTICO",
                 style = MaterialTheme.typography.headlineLarge,
@@ -47,7 +49,7 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(32.dp))
             Button(
                 onClick = onPersonajes,
                 modifier = Modifier.fillMaxWidth(),

@@ -15,7 +15,12 @@ fun HolocronTopBar(
     onVolver: (() -> Unit)? = null,
 ) {
     TopAppBar(
-        title = { Text(titulo) },
+        title = {
+            Text(
+                text = titulo,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+            )
+        },
         navigationIcon = {
             if (onVolver != null) {
                 TextButton(onClick = onVolver) {

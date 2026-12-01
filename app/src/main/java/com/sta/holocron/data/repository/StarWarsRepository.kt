@@ -44,6 +44,7 @@ class StarWarsRepository(
     }
 
     suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> = safeCall {
+        Log.d("Holocron", "Inicio detalle $id: GET people/$id/")
         val inicio = System.currentTimeMillis()
         val personaje = api.getPersonaje(id)
 
