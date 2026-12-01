@@ -1,6 +1,16 @@
 # Holocrón Galáctico
 
-Proyecto académico Android en Kotlin y Jetpack Compose. Esta entrega cubre únicamente las partes 1, 2 y 3 del taller: investigación, contrato de SWAPI y capa de datos. Las pantallas y ViewModels se implementarán en fases posteriores.
+Proyecto académico Android en Kotlin y Jetpack Compose. La implementación actual cubre las partes 1 a 5 del taller: investigación, contrato de SWAPI, capa de datos, ViewModels, interfaz Compose y navegación.
+
+## Funcionalidades implementadas
+
+- Home con acceso a personajes y películas.
+- Lista paginada de personajes, búsqueda en servidor y estado vacío.
+- Detalle por id real con planeta natal y títulos de películas.
+- Películas ordenadas por episodio desde el Repository.
+- Estados Loading, Success y Error con reintento.
+- Navegación `home`, `personajes`, `detalle/{id}` y `peliculas`.
+- Tema Material 3 oscuro con acentos amarillos.
 
 ## Configuración actual
 
@@ -48,13 +58,13 @@ Los DTO mantienen los tipos del JSON. Los mappers convierten números válidos, 
 
 ### Paginación, búsquedas e identificadores
 
-`people/?page=9` devolvió `next: null`. El Repository lo convierte en `hayMas = false`; una futura UI deberá ocultar “Cargar más”. Las búsquedas se hacen en servidor mediante `search`. Una búsqueda vacía de resultados sigue siendo HTTP 200 y no un error.
+`people/?page=9` devolvió `next: null`. El Repository lo convierte en `hayMas = false` y `PersonajesScreen` deja de mostrar “Cargar más”. Las búsquedas se hacen en servidor mediante `search`. Una búsqueda vacía de resultados sigue siendo HTTP 200 y se representa con `EmptyView`.
 
 `people/17/` devolvió HTTP 404, aunque existen ids mayores como 18. Por tanto, los ids no son posiciones ni una secuencia continua. La app usa el último segmento de `url`, nunca el índice de una lista.
 
 ### Orden de películas
 
-`films/` devolvió los episodios en este orden: **4, 5, 6, 1, 2, 3**. `StarWarsRepository.obtenerPeliculas()` los ordena por `episodio` y entrega **1, 2, 3, 4, 5, 6**. La futura UI no deberá reordenarlos.
+`films/` devolvió los episodios en este orden: **4, 5, 6, 1, 2, 3**. `StarWarsRepository.obtenerPeliculas()` los ordena por `episodio` y entrega **1, 2, 3, 4, 5, 6**. `PeliculasScreen` conserva ese orden sin aplicar lógica de negocio.
 
 ### Evidencia manual pendiente
 

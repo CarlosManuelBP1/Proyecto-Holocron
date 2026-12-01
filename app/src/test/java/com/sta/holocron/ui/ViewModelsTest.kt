@@ -45,6 +45,27 @@ class ViewModelsTest {
     }
 
     @Test
+    fun `error al paginar conserva la lista y reintento agrega la pagina`() = runTest {
+        val api = FakeApi(fallarPagina2UnaVez = true)
+        val viewModel = PersonajesViewModel(StarWarsRepository(api))
+        advanceUntilIdle()
+
+        viewModel.cargarMas()
+        advanceUntilIdle()
+
+        val conError = viewModel.uiState.value as PersonajesUiState.Success
+        assertEquals(listOf(1, 2), conError.personajes.map { it.id })
+        assertTrue(conError.errorPaginacion != null)
+
+        viewModel.reintentar()
+        advanceUntilIdle()
+
+        val recuperado = viewModel.uiState.value as PersonajesUiState.Success
+        assertEquals(listOf(1, 2, 3), recuperado.personajes.map { it.id })
+        assertEquals(null, recuperado.errorPaginacion)
+    }
+
+    @Test
     fun `busqueda vacia muestra Empty y limpiar restaura la lista`() = runTest {
         val api = FakeApi()
         val viewModel = PersonajesViewModel(StarWarsRepository(api))
@@ -103,7 +124,9 @@ class ViewModelsTest {
         assertEquals(listOf(1, 4, 6), estado.peliculas.map { it.episodio })
     }
 
-    private class FakeApi : StarWarsApiService {
+    private class FakeApi(
+        private var fallarPagina2UnaVez: Boolean = false,
+    ) : StarWarsApiService {
         var solicitudesPagina2 = 0
         var solicitudesDetalle = 0
 
@@ -114,6 +137,10 @@ class ViewModelsTest {
             )
             else -> {
                 solicitudesPagina2 += 1
+                if (fallarPagina2UnaVez) {
+                    fallarPagina2UnaVez = false
+                    throw java.io.IOException("Sin red")
+                }
                 pagina(listOf(personaje(2, "C-3PO"), personaje(3, "R2-D2")))
             }
         }
