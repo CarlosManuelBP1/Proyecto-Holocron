@@ -6,7 +6,7 @@ Las pruebas se realizaron el 1 de diciembre de 2026 en un Nubia NX721J con Andro
 
 Al principio ADB informaba buffers sin contenido legible. El diagnóstico `adb shell getprop log.tag` mostró la propiedad global en `S` (`Silent`). Tras ejecutar `adb shell setprop log.tag V`, Logcat comenzó a mostrar los registros. Fue una configuración del teléfono, no un defecto de Holocrón; la aplicación ya emitía `Log.d` y `Log.e` correctamente.
 
-Las capturas de Android Studio que muestran el número de serie del teléfono se conservan localmente, pero no se publican en GitHub para proteger ese identificador único.
+Las capturas originales de Android Studio con el serial se conservan localmente y están excluidas de Git. Se generaron copias sanitizadas ocultando únicamente ese identificador, sin modificar los registros ni los resultados.
 
 ## E1 — Sin internet desde el inicio
 
@@ -14,10 +14,10 @@ Las capturas de Android Studio que muestran el número de serie del teléfono se
 - **Procedimiento:** abrir Personajes con modo avión, recuperar la conexión y pulsar **Reintentar**.
 - **Resultado esperado:** mensaje amigable y carga posterior de la primera página.
 - **Resultado observado:** a las 15:27:19.969 se registró `GET people/?page=1`; a las 15:27:20.062, `UnknownHostException`; y a las 15:27:35.857, un nuevo `GET people/?page=1`. El usuario confirmó que el reintento se completó sin reiniciar el proceso.
-- **Evidencia real:** `screenshots/robustez/e1-error-sin-internet.jpeg`; captura local `e1-logcat-error-reintento.png` no versionada por mostrar el serial.
-- **Problemas encontrados:** la captura de Logcat prueba error y reintento, pero no existe una captura de la interfaz ya recuperada.
+- **Evidencia real:** `screenshots/robustez/e1-error-conexion.webp`, `e1-recuperacion-reintento.webp` y `e1-logcat-error-reintento-sanitizada.png`.
+- **Problemas encontrados:** ninguno pendiente; existen capturas del error, recuperación y Logcat.
 - **Correcciones realizadas:** ninguna en la app.
-- **Estado:** completada funcionalmente; falta evidencia visual de la lista recuperada.
+- **Estado:** completada con evidencia visual y Logcat.
 
 ## E2 — Pérdida de conexión durante la paginación
 
@@ -25,10 +25,10 @@ Las capturas de Android Studio que muestran el número de serie del teléfono se
 - **Procedimiento:** cargar tres páginas, desconectar antes de la cuarta, intentar cargarla, reconectar y reintentar.
 - **Resultado esperado:** 30 personajes permanecen visibles; la página 4 falla y luego agrega 10 personajes sin duplicar.
 - **Resultado observado:** Logcat registró páginas 1, 2 y 3; `GET people/?page=4` a las 15:30:03.481; `UnknownHostException` a las 15:30:03.486; y reintento de página 4 a las 15:30:10.803. El usuario confirmó que los 30 personajes se conservaron y luego se agregaron 10 sin duplicados.
-- **Evidencia real:** captura local `e2-logcat-paginacion-reintento.png`, no versionada por mostrar el serial del dispositivo.
-- **Problemas encontrados:** no existe captura visual de la lista durante el error ni después de recuperarse; la evidencia disponible es Logcat más confirmación manual.
+- **Evidencia real:** `screenshots/robustez/e2-logcat-paginacion-reintento-sanitizada.png` y confirmación manual del usuario.
+- **Problemas encontrados:** no se localizaron en `screenshots/` las dos nuevas capturas de interfaz anunciadas para conservación y recuperación; la evidencia disponible en el repositorio sigue siendo Logcat más confirmación manual.
 - **Correcciones realizadas:** ninguna; el ViewModel ya conservaba la lista y la operación fallida.
-- **Estado:** completada funcionalmente; evidencias visuales de conservación y recuperación pendientes.
+- **Estado:** completada funcionalmente; archivos visuales de conservación y recuperación no encontrados.
 
 ## E3 — Búsqueda sin resultados
 
@@ -47,7 +47,7 @@ Las capturas de Android Studio que muestran el número de serie del teléfono se
 - **Procedimiento:** navegar temporalmente a `detalle/17`.
 - **Resultado esperado:** error amigable sin cierre inesperado.
 - **Resultado observado:** se mostró «No encontramos ese registro en el Holocrón.» con opción de reintento. El contrato observado confirma que `GET people/17/` responde 404.
-- **Evidencia real:** `screenshots/robustez/e4-detalle-17-http-404.png`.
+- **Evidencia real:** `screenshots/robustez/e4-detalle-17-http-404.png` y `screenshots/api/people-17-http-404.png`.
 - **Problemas encontrados:** ninguno en la app.
 - **Correcciones realizadas:** el botón temporal fue retirado después de la prueba.
 - **Estado:** completada.
@@ -58,7 +58,7 @@ Las capturas de Android Studio que muestran el número de serie del teléfono se
 - **Procedimiento:** abrir Luke, rotar durante `Loading` y regresar a vertical sin abandonar la pantalla.
 - **Resultado esperado:** un inicio, una finalización y datos conservados.
 - **Resultado observado:** Logcat registró únicamente `Inicio detalle 1: GET people/1/` a las 15:31:46.712 y `Detalle 1 en 1847 ms` a las 15:31:48.559. Los datos permanecieron visibles.
-- **Evidencia real:** `screenshots/robustez/e5-detalle-horizontal.jpeg`; captura local `e5-logcat-rotacion-una-peticion.png`, no versionada por mostrar el serial.
+- **Evidencia real:** `screenshots/robustez/e5-detalle-horizontal.jpeg` y `e5-logcat-rotacion-una-peticion-sanitizada.png`.
 - **Problemas encontrados:** ninguno.
 - **Correcciones realizadas:** ninguna; `DetalleViewModel` retiene el estado y rechaza el mismo id ya solicitado.
 - **Estado:** completada.
@@ -69,7 +69,7 @@ Las capturas de Android Studio que muestran el número de serie del teléfono se
 - **Procedimiento:** ejecutar tres pares alternados con Luke (id 1), los mismos endpoints y transformaciones, sin caché HTTP configurada. Se midió la llamada completa al Repository con `System.nanoTime()`.
 - **Resultado esperado:** la versión concurrente tiende a ser más rápida, aunque la red introduce variación.
 - **Resultado observado:** se conservaron las dos ejecuciones completas, sin seleccionar solo la más favorable.
-- **Evidencia real:** `screenshots/robustez/e6-mediciones-reales.png`; captura local `e6-logcat-mediciones.png`, no versionada por mostrar el serial.
+- **Evidencia real:** `screenshots/robustez/e6-mediciones-reales.png` y `e6-logcat-mediciones-sanitizada.png`.
 - **Problemas encontrados:** alta variabilidad en el primer par de cada sesión y configuración inicial de Logcat en modo silencioso.
 - **Correcciones realizadas:** se habilitó Logcat en el entorno; luego se retiraron el método secuencial, el ViewModel de medición y los botones temporales.
 - **Estado:** completada.

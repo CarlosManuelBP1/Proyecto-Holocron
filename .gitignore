@@ -37,3 +37,11 @@ desktop.ini
 *.log
 *.tmp
 *.swp
+
+# Evidencias originales locales con serial del dispositivo
+/screenshots/robustez/e1-logcat-error-reintento.png
+/screenshots/robustez/e2-logcat-paginacion-reintento.png
+/screenshots/robustez/e5-logcat-rotacion-una-peticion.png
+/screenshots/robustez/e5-logcat-una-peticion.png
+/screenshots/robustez/e5-navegacion-y-rotacion.png
+/screenshots/robustez/e6-logcat-mediciones.png

@@ -71,11 +71,11 @@ El proyecto no requiere claves: consume la API pública de SWAPI y solo declara 
 
 ## Capturas reales
 
-Estas imágenes fueron tomadas en un dispositivo físico durante la validación de la Fase 2. Las capturas conservan la evidencia original; por eso muestran la presentación anterior a las mejoras 2.1 (por ejemplo, `male`, `77.0 kg` y fechas ISO), aunque esas representaciones ya fueron corregidas en el código actual. La barra de estado revela iconos de aplicaciones instaladas y datos generales de conectividad/batería, pero no muestra nombres, mensajes, credenciales ni otros identificadores personales.
+Estas imágenes fueron tomadas en el dispositivo físico. La captura de Personajes corresponde a la versión visual definitiva. Las capturas disponibles de Home, Detalle y Películas son evidencia histórica anterior a las mejoras 2.1; se conservan sin presentarlas como representación exacta del formato final.
 
 | Home | Personajes |
 |---|---|
-| ![Home de Holocrón Galáctico](screenshots/fase-2/01-home.jpeg) | ![Búsqueda parcial de Luke](screenshots/fase-2/02-busqueda-luk.jpeg) |
+| ![Home de Holocrón Galáctico](screenshots/fase-2/01-home.jpeg) | ![Lista definitiva de personajes](screenshots/robustez/e1-recuperacion-reintento.webp) |
 
 | Detalle | Películas |
 |---|---|
@@ -83,11 +83,15 @@ Estas imágenes fueron tomadas en un dispositivo físico durante la validación 
 
 ### Robustez y concurrencia
 
-| Búsqueda vacía | Recurso 404 | Medición E6 |
+| E1 sin conexión | E1 recuperado | E2 Logcat sanitizado |
 |---|---|---|
-| ![Estado vacío de xyz](screenshots/robustez/e3-busqueda-xyz-vacia.png) | ![Detalle 17 inexistente](screenshots/robustez/e4-detalle-17-http-404.png) | ![Primera serie de tiempos](screenshots/robustez/e6-mediciones-reales.png) |
+| ![Error inicial sin conexión](screenshots/robustez/e1-error-conexion.webp) | ![Lista recuperada mediante reintento](screenshots/robustez/e1-recuperacion-reintento.webp) | ![Fallo y reintento de página 4](screenshots/robustez/e2-logcat-paginacion-reintento-sanitizada.png) |
 
-Los procedimientos, dos series completas de E6 y las limitaciones de evidencia están en [`ANALISIS.md`](ANALISIS.md). Las capturas de Android Studio que mostraban el serial del teléfono no se publicaron por privacidad.
+| Búsqueda vacía | Recurso 404 | Rotación E5 | Medición E6 |
+|---|---|---|---|
+| ![Estado vacío de xyz](screenshots/robustez/e3-busqueda-xyz-vacia.png) | ![Detalle 17 inexistente](screenshots/robustez/e4-detalle-17-http-404.png) | ![Una petición durante rotación](screenshots/robustez/e5-logcat-rotacion-una-peticion-sanitizada.png) | ![Segunda serie de tiempos](screenshots/robustez/e6-logcat-mediciones-sanitizada.png) |
+
+Los procedimientos y las dos series completas de E6 están en [`ANALISIS.md`](ANALISIS.md). Se conservaron los originales de Logcat localmente y se publican copias en las que solo se ocultó el serial; los registros permanecen intactos.
 
 ## Contrato de la API
 
@@ -104,6 +108,12 @@ Contrato observado el **1 de diciembre de 2026** consultando directamente `https
 | `GET people/1/` | 200 | Luke Skywalker; planeta `planets/1/`; películas 1, 2, 3 y 6 |
 | `GET people/17/` | 404 | `{"detail":"Not found."}` |
 | `GET films/` | 200 | 6 películas; `next: null` |
+
+### Evidencias visuales del contrato
+
+| Personaje inexistente | Búsqueda sin resultados |
+|---|---|
+| ![SWAPI people 17 responde HTTP 404](screenshots/api/people-17-http-404.png) | ![SWAPI search xyz responde HTTP 200 vacío](screenshots/api/people-search-xyz-http-200.png) |
 
 ### Campos de personajes utilizados
 
@@ -130,9 +140,9 @@ Los DTO mantienen los tipos del JSON. Los mappers convierten números válidos, 
 
 `films/` devolvió los episodios en este orden: **4, 5, 6, 1, 2, 3**. `StarWarsRepository.obtenerPeliculas()` los ordena por `episodio` y entrega **1, 2, 3, 4, 5, 6**. `PeliculasScreen` conserva ese orden sin aplicar lógica de negocio.
 
-### Evidencia manual pendiente
+### Evidencia manual
 
-El taller exige capturas del navegador de `people/17/` y `people/?search=xyz`. Las respuestas se comprobaron por HTTP, pero no se fabricaron capturas: deben tomarse manualmente y guardarse en `screenshots/` durante la revisión en Android Studio/navegador.
+Las capturas del navegador de `people/17/` y `people/?search=xyz` están disponibles en `screenshots/api/` y muestran respectivamente HTTP 404 y HTTP 200 con `results: []`.
 
 ## Pruebas
 

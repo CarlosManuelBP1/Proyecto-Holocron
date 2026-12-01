@@ -7,12 +7,12 @@ Esta es una autoevaluación técnica basada en la rúbrica del taller; no sustit
 | Criterio | Referencia | Evidencia observada | Estado |
 |---|---:|---|---|
 | Investigación | 20 | Seis temas, preguntas respondidas, fuentes oficiales y ejemplos del código | Cumplido |
-| Contrato API | 5 | Endpoints, tipos, paginación, búsqueda, ids y HTTP 404 observados | Cumplido; capturas de navegador pendientes |
+| Contrato API | 5 | Endpoints, tipos, paginación, búsqueda, ids y capturas de HTTP 404/200 | Cumplido |
 | Capa de datos | 20 | Retrofit, DTO, mappers, modelos, Repository, `Result` y cancelación | Cumplido |
 | ViewModels y UiState | 20 | Tres ViewModels, estados sellados, UDF, reintentos y control de solicitudes | Cumplido |
 | UI y navegación | 15 | Cuatro pantallas, estados comunes, Material 3 y rutas solo con id | Cumplido |
 | Concurrencia | 10 | `coroutineScope`, `async`, `awaitAll` y dos series E6 reales | Cumplido |
-| Robustez | 10 | E1–E6 ejecutados y documentados | Funcionalmente cumplido; faltan capturas visuales de recuperación E1/E2 |
+| Robustez | 10 | E1–E6 ejecutados y documentados | Cumplido; los archivos visuales anunciados de E2 no se localizaron |
 | Bonus C | +15 | Interfaz, FakeRepository y pruebas Success, Empty, Error y reintento | Cumplido |
 
 La evidencia disponible respalda todos los comportamientos obligatorios. Los puntos señalados como pendientes son documentales, no deben presentarse como evidencia inexistente ni como calificación oficial.
@@ -43,8 +43,9 @@ La evidencia disponible respalda todos los comportamientos obligatorios. Los pun
 
 ## Evidencias pendientes o privadas
 
-- No existen capturas de la interfaz después de recuperar E1 ni durante/después de E2; sí existen Logcat y confirmación manual.
-- Las capturas de Logcat contienen el serial del dispositivo y se conservaron localmente sin publicarlas.
-- Faltan las capturas de navegador solicitadas para `people/17/` y `people/?search=xyz`.
+- E1 ya dispone de capturas del error y de la lista recuperada.
+- No se localizaron dentro de `screenshots/` las capturas visuales anunciadas para conservación y recuperación de E2; existen Logcat sanitizado y confirmación manual.
+- Las capturas originales de Logcat con serial permanecen locales y excluidas; las copias sanitizadas sí se versionan.
+- Las capturas de navegador para `people/17/` y `people/?search=xyz` ya están disponibles.
 - El video de máximo tres minutos está guionizado, pero no grabado.
 - `feat/testing-delivery` no debe fusionarse a `main` hasta la revisión del estudiante.
