@@ -100,4 +100,15 @@ En conjunto, las seis mediciones promedian 694,3 ms secuenciales y 372,8 ms conc
 
 ## Bonus C — Pruebas unitarias del ViewModel
 
-Pendiente de implementación en la Parte 7.
+Se creó `StarWarsDataSource`, que declara las cuatro operaciones públicas consumidas por los ViewModels. `StarWarsRepository` implementa la interfaz y sigue encapsulando Retrofit, mappers, errores y concurrencia. `AppContainer` construye la implementación real, mientras los tres ViewModels reciben la abstracción por constructor. Así se conserva la inyección manual y se aplica inversión de dependencias.
+
+`FakeApi` sustituye el servicio Retrofit, pero todavía prueba el Repository real y sus mappers. Es útil para comprobar la integración entre datos remotos y Repository. `FakeRepository`, en cambio, sustituye directamente el origen de datos que recibe el ViewModel: entrega modelos de dominio y `Result` controlados, no realiza HTTP y permite concentrarse exclusivamente en las transiciones de `UiState`.
+
+Las pruebas nuevas de `PersonajesViewModel` verifican:
+
+1. Carga inicial exitosa → `Success`.
+2. Búsqueda sin coincidencias → `Empty`.
+3. Fallo de red inicial → `Error` con mensaje amigable.
+4. Reintento después del error → `Success` y dos solicitudes registradas.
+
+Se reutilizan `MainDispatcherRule`, `Dispatchers.setMain`, `runTest` y `advanceUntilIdle`. Las 16 pruebas anteriores se conservaron; la suite completa quedó en 20 pruebas.

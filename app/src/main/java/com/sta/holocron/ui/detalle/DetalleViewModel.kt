@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sta.holocron.HolocronApp
-import com.sta.holocron.data.repository.StarWarsRepository
+import com.sta.holocron.data.repository.StarWarsDataSource
 import com.sta.holocron.ui.components.aMensajeUsuario
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class DetalleViewModel(
-    private val repository: StarWarsRepository,
+    private val repository: StarWarsDataSource,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<DetalleUiState>(DetalleUiState.Loading)
     val uiState: StateFlow<DetalleUiState> = _uiState.asStateFlow()

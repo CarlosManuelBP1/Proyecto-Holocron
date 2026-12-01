@@ -18,7 +18,7 @@ import kotlinx.coroutines.coroutineScope
 
 class StarWarsRepository(
     private val api: StarWarsApiService,
-) {
+) : StarWarsDataSource {
     private suspend fun <T> safeCall(block: suspend () -> T): Result<T> =
         try {
             Result.success(block())
@@ -33,17 +33,17 @@ class StarWarsRepository(
             Result.failure(exception)
         }
 
-    suspend fun obtenerPersonajes(pagina: Int): Result<PaginaPersonajes> = safeCall {
+    override suspend fun obtenerPersonajes(pagina: Int): Result<PaginaPersonajes> = safeCall {
         Log.d("Holocron", "GET people/?page=$pagina")
         api.getPersonajes(pagina).toPaginaPersonajes()
     }
 
-    suspend fun buscarPersonajes(texto: String): Result<List<Personaje>> = safeCall {
+    override suspend fun buscarPersonajes(texto: String): Result<List<Personaje>> = safeCall {
         Log.d("Holocron", "GET people/?search=$texto")
         api.buscarPersonajes(texto).results.map { it.toPersonaje() }
     }
 
-    suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> = safeCall {
+    override suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> = safeCall {
         Log.d("Holocron", "Inicio detalle $id: GET people/$id/")
         val inicio = System.currentTimeMillis()
         val personaje = api.getPersonaje(id)
@@ -67,7 +67,7 @@ class StarWarsRepository(
         }
     }
 
-    suspend fun obtenerPeliculas(): Result<List<Pelicula>> = safeCall {
+    override suspend fun obtenerPeliculas(): Result<List<Pelicula>> = safeCall {
         Log.d("Holocron", "GET films/")
         api.getPeliculas()
             .results
