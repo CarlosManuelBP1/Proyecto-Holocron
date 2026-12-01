@@ -9,4 +9,8 @@ data class DetallePersonaje(
     val genero: String,
     val planetaNatal: String,
     val peliculas: List<String>,
+    val planetaNatalId: Int? = null,
+    val especiesIds: List<Int> = emptyList(),
+    val vehiculosIds: List<Int> = emptyList(),
+    val navesIds: List<Int> = emptyList(),
 )

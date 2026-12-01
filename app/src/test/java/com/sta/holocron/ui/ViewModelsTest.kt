@@ -179,6 +179,18 @@ class ViewModelsTest {
 
         override suspend fun getPelicula(id: Int): PeliculaDto = pelicula(id)
 
+        override suspend fun getPlanetas(page: Int) = error("No usado")
+        override suspend fun buscarPlanetas(texto: String) = error("No usado")
+        override suspend fun getNaves(page: Int) = error("No usado")
+        override suspend fun buscarNaves(texto: String) = error("No usado")
+        override suspend fun getNave(id: Int) = error("No usado")
+        override suspend fun getVehiculos(page: Int) = error("No usado")
+        override suspend fun buscarVehiculos(texto: String) = error("No usado")
+        override suspend fun getVehiculo(id: Int) = error("No usado")
+        override suspend fun getEspecies(page: Int) = error("No usado")
+        override suspend fun buscarEspecies(texto: String) = error("No usado")
+        override suspend fun getEspecie(id: Int) = error("No usado")
+
         private fun pagina(
             personajes: List<PersonajeDto>,
             next: String? = null,

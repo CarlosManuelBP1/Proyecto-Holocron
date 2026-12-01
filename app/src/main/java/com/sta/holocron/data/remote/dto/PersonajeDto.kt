@@ -11,4 +11,7 @@ data class PersonajeDto(
     val homeworld: String,
     val films: List<String>,
     val url: String,
+    val species: List<String> = emptyList(),
+    val vehicles: List<String> = emptyList(),
+    val starships: List<String> = emptyList(),
 )
