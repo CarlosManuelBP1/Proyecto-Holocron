@@ -1,12 +1,12 @@
 # Investigación — Holocrón Galáctico
 
-> Borrador académico para estudiar y revisar. Alcance actual: partes 1–3 del taller.
+> Borrador académico para estudiar y expresar con palabras propias. Los ejemplos corresponden al código definitivo de las partes 1–7.
 
 ## Tema 1 — Arquitectura recomendada por Google
 
 Google recomienda, como mínimo, una **capa de UI** y una **capa de datos**; una capa de dominio es opcional cuando conviene reutilizar lógica compleja. La UI representa el estado y recibe eventos. La capa de datos contiene la información y las reglas para obtenerla o transformarla, normalmente mediante repositorios y fuentes de datos. La capa de dominio, si existe, coordina casos de uso entre UI y datos.
 
-Una fuente única de verdad significa que existe un dueño autorizado de cada dato. En Holocrón, `StarWarsRepository` es la entrada única a los datos remotos: el resto de la app no debería llamar directamente a Retrofit. Como no hay persistencia local, SWAPI es la fuente remota y el Repository entrega modelos limpios.
+Una fuente única de verdad significa que existe un dueño autorizado de cada dato. En Holocrón, `StarWarsRepository` es la implementación real de `StarWarsDataSource` y la entrada única a los datos remotos: el resto de la app no llama directamente a Retrofit. Como no hay persistencia local, SWAPI es la fuente remota y el Repository entrega modelos limpios.
 
 ```text
 UI
@@ -35,7 +35,7 @@ El flujo unidireccional hace que el estado baje del ViewModel a la View y que lo
 
 Android conserva la misma instancia del ViewModel durante cambios de configuración, como una rotación, mientras recrea la Activity y su composición. Por eso el estado guardado en el ViewModel continúa disponible; un estado guardado solo con `remember` pertenece a la composición destruida. Esto no equivale a sobrevivir al cierre del proceso.
 
-Los tres ViewModels exponen `StateFlow` de solo lectura y reciben el Repository mediante sus `Factory`. Los Composables observan el estado con `collectAsStateWithLifecycle()`.
+Los tres ViewModels exponen `StateFlow` de solo lectura y reciben `StarWarsDataSource` mediante sus `Factory`. Los Composables observan el estado con `collectAsStateWithLifecycle()`.
 
 ### Fuentes
 
@@ -44,7 +44,7 @@ Los tres ViewModels exponen `StateFlow` de solo lectura y reciben el Repository 
 
 ## Tema 3 — Repository, DTO y Mapper
 
-El Repository oculta de dónde vienen los datos y ofrece operaciones con significado para la app. En Holocrón, `StarWarsRepository` concentra paginación, búsqueda, detalle relacionado, manejo de errores y orden de películas. Si SWAPI cambiara por otra API con JSON distinto, se adaptarían el servicio, DTOs y mappers; los ViewModels podrían conservar el mismo contrato si los modelos de dominio no cambian.
+El Repository oculta de dónde vienen los datos y ofrece operaciones con significado para la app. En Holocrón, `StarWarsRepository` concentra paginación, búsqueda, detalle relacionado, manejo de errores y orden de películas. Los ViewModels dependen de `StarWarsDataSource`; por eso una API distinta o un `FakeRepository` pueden conservar el contrato si los modelos de dominio no cambian.
 
 Un DTO refleja el transporte. Por eso `PersonajeDto.mass` es `String`: puede contener `"77"`, `"unknown"` o `"1,358"`. El modelo de dominio `DetallePersonaje.masaKg` es `Double?`: 77.0, `null` o 1358.0. `StarWarsMappers.kt` elimina la coma y usa `toDoubleOrNull()`; también obtiene ids desde las URLs porque el JSON no trae un campo `id`.
 
@@ -59,7 +59,7 @@ La limpieza ocurre en el mapper, dentro de la capa de datos. Así se hace una ve
 
 Una `sealed interface` limita los estados a un conjunto conocido y permite que un `when` exhaustivo obligue a atenderlos. Varios booleanos pueden contradecirse: `isLoading=true` y `hasError=true`, por ejemplo. Esa combinación sería un **estado imposible**, porque una pantalla no debería estar simultáneamente en carga inicial y error final. Cada variante sellada contiene únicamente los datos válidos para ese caso.
 
-La lista de personajes necesitará: `Loading`; `Success(personajes, hayMas, cargandoMas, errorPaginacion)`; `Empty(consulta)` para una búsqueda sin coincidencias; y `Error(mensaje)` para un fallo de pantalla completa. Dentro de `Success`, la carga adicional conserva los personajes: `cargandoMas` muestra progreso y `errorPaginacion` informa un fallo sin borrar la lista. Aunque son propiedades de una misma variante, deben mantenerse coherentes, por ejemplo evitando iniciar otra paginación mientras `cargandoMas` sea verdadero.
+La lista de personajes usa: `Loading`; `Success(personajes, hayMas, cargandoMas, errorPaginacion)`; `Empty(consulta)` para una búsqueda sin coincidencias; y `Error(mensaje)` para un fallo de pantalla completa. Dentro de `Success`, la carga adicional conserva los personajes: `cargandoMas` muestra progreso y `errorPaginacion` informa un fallo sin borrar la lista. Aunque son propiedades de una misma variante, se mantienen coherentes evitando iniciar otra paginación mientras `cargandoMas` sea verdadero.
 
 Ejemplo: con booleanos sueltos sería posible tener una lista vacía marcada a la vez como éxito, error y carga. Con variantes selladas, el valor solo puede ser una variante a la vez y el compilador guía el renderizado. Este diseño está aplicado en `PersonajesUiState`, `DetalleUiState` y `PeliculasUiState`.
 

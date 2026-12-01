@@ -1,6 +1,6 @@
 # Holocrón Galáctico
 
-Proyecto académico Android en Kotlin y Jetpack Compose. La implementación actual cubre las partes 1 a 5 del taller: investigación, contrato de SWAPI, capa de datos, ViewModels, interfaz Compose y navegación.
+Proyecto académico Android en Kotlin y Jetpack Compose. La implementación cubre las partes 1 a 7 del taller: investigación, contrato de SWAPI, capa de datos, ViewModels, interfaz, navegación, robustez, concurrencia y Bonus C de pruebas unitarias.
 
 ## Funcionalidades implementadas
 
@@ -11,6 +11,9 @@ Proyecto académico Android en Kotlin y Jetpack Compose. La implementación actu
 - Estados Loading, Success y Error con reintento.
 - Navegación `home`, `personajes`, `detalle/{id}` y `peliculas`.
 - Tema Material 3 oscuro con acentos amarillos.
+- Recuperación ante fallos de red, reintento y conservación de datos paginados.
+- Detalle concurrente con `coroutineScope`, `async` y `awaitAll`.
+- ViewModels desacoplados mediante `StarWarsDataSource` y pruebas con `FakeRepository`.
 
 ## Arquitectura
 
@@ -19,11 +22,30 @@ La aplicación usa MVVM y una arquitectura en capas:
 - `data/remote`: contrato Retrofit y DTO que representan el JSON de SWAPI.
 - `data/mapper`: conversión segura entre DTO y modelos usados por la app.
 - `data/model`: modelos de dominio independientes de Compose.
-- `data/repository`: coordinación de la API, paginación, ordenamiento y detalle concurrente.
+- `data/repository`: interfaz `StarWarsDataSource` y Repository real con paginación, ordenamiento y detalle concurrente.
 - `ui`: pantallas Compose, estados inmutables y ViewModels.
 - `di`: contenedor de dependencias manual compartido por las factories.
 
-El flujo principal es `Composable -> ViewModel -> Repository -> Retrofit`. La respuesta vuelve como `Result`, el ViewModel la transforma en un `UiState` y Compose observa el `StateFlow` con ciclo de vida.
+El flujo principal es `Composable -> ViewModel -> StarWarsDataSource -> StarWarsRepository -> Retrofit`. La respuesta vuelve como `Result`, el ViewModel la transforma en un `UiState` y Compose observa el `StateFlow` con ciclo de vida.
+
+```text
+com.sta.holocron
+├── data
+│   ├── mapper
+│   ├── model
+│   ├── remote/dto
+│   └── repository
+├── di
+└── ui
+    ├── components
+    ├── detalle
+    ├── format
+    ├── home
+    ├── navigation
+    ├── peliculas
+    ├── personajes
+    └── theme
+```
 
 ## Configuración actual
 
@@ -59,7 +81,13 @@ Estas imágenes fueron tomadas en un dispositivo físico durante la validación 
 |---|---|
 | ![Detalle de Luke Skywalker](screenshots/fase-2/03-detalle-luke.jpeg) | ![Películas ordenadas por episodio](screenshots/fase-2/04-peliculas-ordenadas.jpeg) |
 
-Las evidencias preliminares de robustez se conservan por separado en `screenshots/robustez/`. No se consideran pruebas completas hasta documentar también el procedimiento y el resultado observado en `ANALISIS.md`.
+### Robustez y concurrencia
+
+| Búsqueda vacía | Recurso 404 | Medición E6 |
+|---|---|---|
+| ![Estado vacío de xyz](screenshots/robustez/e3-busqueda-xyz-vacia.png) | ![Detalle 17 inexistente](screenshots/robustez/e4-detalle-17-http-404.png) | ![Primera serie de tiempos](screenshots/robustez/e6-mediciones-reales.png) |
+
+Los procedimientos, dos series completas de E6 y las limitaciones de evidencia están en [`ANALISIS.md`](ANALISIS.md). Las capturas de Android Studio que mostraban el serial del teléfono no se publicaron por privacidad.
 
 ## Contrato de la API
 
@@ -114,4 +142,11 @@ Las verificaciones automatizadas se ejecutan con:
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-La suite incluye pruebas de mappers, ViewModels y funciones de formato. La instalación, navegación y comportamiento de red requieren además validación manual en emulador o dispositivo físico; los resultados se documentan únicamente cuando han sido observados.
+La suite contiene **20 pruebas**: mappers, formatos, comportamiento de los tres ViewModels y cuatro casos del Bonus C con `FakeRepository` (`Success`, `Empty`, `Error` y reintento). La instalación, navegación y comportamiento de red se validaron además en un Nubia NX721J con Android 15; los resultados observados están en `ANALISIS.md`.
+
+## Documentación académica
+
+- [`INVESTIGACION.md`](INVESTIGACION.md): seis temas y fuentes oficiales.
+- [`ANALISIS.md`](ANALISIS.md): experimentos E1–E6 y Bonus C.
+- [`GUIA_SUSTENTACION.md`](GUIA_SUSTENTACION.md): preguntas, código real y guion del video.
+- [`AUDITORIA.md`](AUDITORIA.md): rúbrica, penalizaciones y evidencias pendientes.
