@@ -12,6 +12,19 @@ Proyecto académico Android en Kotlin y Jetpack Compose. La implementación actu
 - Navegación `home`, `personajes`, `detalle/{id}` y `peliculas`.
 - Tema Material 3 oscuro con acentos amarillos.
 
+## Arquitectura
+
+La aplicación usa MVVM y una arquitectura en capas:
+
+- `data/remote`: contrato Retrofit y DTO que representan el JSON de SWAPI.
+- `data/mapper`: conversión segura entre DTO y modelos usados por la app.
+- `data/model`: modelos de dominio independientes de Compose.
+- `data/repository`: coordinación de la API, paginación, ordenamiento y detalle concurrente.
+- `ui`: pantallas Compose, estados inmutables y ViewModels.
+- `di`: contenedor de dependencias manual compartido por las factories.
+
+El flujo principal es `Composable -> ViewModel -> Repository -> Retrofit`. La respuesta vuelve como `Result`, el ViewModel la transforma en un `UiState` y Compose observa el `StateFlow` con ciclo de vida.
+
 ## Configuración actual
 
 - Kotlin y Jetpack Compose
@@ -24,6 +37,29 @@ Proyecto académico Android en Kotlin y Jetpack Compose. La implementación actu
 - API principal: `https://swapi.dev/api/`
 
 Retrofit, Coroutines y Navigation conservan las versiones del taller. Las cuatro bibliotecas Lifecycle usan 2.10.0. El taller propone 2.7.0, pero el proyecto base moderno (`activity-compose` 1.13.0 y Compose BOM 2026.02.01) hacía que Gradle resolviera transitivamente 2.10.0 por conflicto; se alineó la declaración con la versión realmente seleccionada para no mezclar ni ocultar versiones. El proyecto base ya había sido generado con AGP 9.3.3, Gradle 9.5, Kotlin 2.2.10 y SDK 37; se mantuvieron porque son compatibles con el entorno instalado y no fue necesario degradarlos.
+
+## Ejecución
+
+1. Abrir la carpeta `Proyecto` en Android Studio.
+2. Esperar la sincronización de Gradle.
+3. Seleccionar un emulador o dispositivo con Android 8.0 (API 26) o superior.
+4. Ejecutar la configuración `app`.
+
+El proyecto no requiere claves: consume la API pública de SWAPI y solo declara el permiso `INTERNET`.
+
+## Capturas reales
+
+Estas imágenes fueron tomadas en un dispositivo físico durante la validación de la Fase 2. Las capturas conservan la evidencia original; por eso muestran la presentación anterior a las mejoras 2.1 (por ejemplo, `male`, `77.0 kg` y fechas ISO), aunque esas representaciones ya fueron corregidas en el código actual. La barra de estado revela iconos de aplicaciones instaladas y datos generales de conectividad/batería, pero no muestra nombres, mensajes, credenciales ni otros identificadores personales.
+
+| Home | Personajes |
+|---|---|
+| ![Home de Holocrón Galáctico](screenshots/fase-2/01-home.jpeg) | ![Búsqueda parcial de Luke](screenshots/fase-2/02-busqueda-luk.jpeg) |
+
+| Detalle | Películas |
+|---|---|
+| ![Detalle de Luke Skywalker](screenshots/fase-2/03-detalle-luke.jpeg) | ![Películas ordenadas por episodio](screenshots/fase-2/04-peliculas-ordenadas.jpeg) |
+
+Las evidencias preliminares de robustez se conservan por separado en `screenshots/robustez/`. No se consideran pruebas completas hasta documentar también el procedimiento y el resultado observado en `ANALISIS.md`.
 
 ## Contrato de la API
 
@@ -69,3 +105,13 @@ Los DTO mantienen los tipos del JSON. Los mappers convierten números válidos, 
 ### Evidencia manual pendiente
 
 El taller exige capturas del navegador de `people/17/` y `people/?search=xyz`. Las respuestas se comprobaron por HTTP, pero no se fabricaron capturas: deben tomarse manualmente y guardarse en `screenshots/` durante la revisión en Android Studio/navegador.
+
+## Pruebas
+
+Las verificaciones automatizadas se ejecutan con:
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug lintDebug
+```
+
+La suite incluye pruebas de mappers, ViewModels y funciones de formato. La instalación, navegación y comportamiento de red requieren además validación manual en emulador o dispositivo físico; los resultados se documentan únicamente cuando han sido observados.
