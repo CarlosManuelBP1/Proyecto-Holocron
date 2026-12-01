@@ -1,6 +1,6 @@
 # Holocrón Galáctico
 
-Proyecto académico Android en Kotlin y Jetpack Compose. La implementación cubre las partes 1 a 7 del taller: investigación, contrato de SWAPI, capa de datos, ViewModels, interfaz, navegación, robustez, concurrencia y Bonus C de pruebas unitarias.
+Proyecto académico Android en Kotlin y Jetpack Compose. La versión académica está protegida por la etiqueta `v1.0.0-taller`. La rama de expansión añade un explorador de las seis categorías de SWAPI sin alterar la arquitectura ni los experimentos originales.
 
 ## Funcionalidades implementadas
 
@@ -14,6 +14,10 @@ Proyecto académico Android en Kotlin y Jetpack Compose. La implementación cubr
 - Recuperación ante fallos de red, reintento y conservación de datos paginados.
 - Detalle concurrente con `coroutineScope`, `async` y `awaitAll`.
 - ViewModels desacoplados mediante `StarWarsDataSource` y pruebas con `FakeRepository`.
+- Catálogos de planetas, naves, vehículos y especies con listado, búsqueda en servidor, paginación, detalle, vacío, error y reintento.
+- Home de dos columnas con accesos a las seis categorías.
+- Navegación relacionada por ids reales: personajes, planetas, especies, vehículos, naves y archivo de películas.
+- Contratos pequeños (`PlanetasDataSource`, `NavesDataSource`, `VehiculosDataSource` y `EspeciesDataSource`) para evitar una interfaz monolítica.
 
 ## Arquitectura
 
@@ -108,6 +112,13 @@ Contrato observado el **1 de diciembre de 2026** consultando directamente `https
 | `GET people/1/` | 200 | Luke Skywalker; planeta `planets/1/`; películas 1, 2, 3 y 6 |
 | `GET people/17/` | 404 | `{"detail":"Not found."}` |
 | `GET films/` | 200 | 6 películas; `next: null` |
+| `GET planets/?search=tato` | 200 | Tatooine y relaciones mediante URLs |
+| `GET starships/2/` | 200 | CR90 corvette; tripulación `30-165` |
+| `GET starships/?page=2` | 200 | paginación con `next` y `previous` |
+| `GET vehicles/4/` | 200 | Sand Crawler; longitud decimal con espacio final |
+| `GET vehicles/?search=speeder` | 200 | 8 coincidencias parciales |
+| `GET species/1/` | 200 | Human; planeta de origen y relaciones |
+| `GET species/?search=droid` | 200 | valores `n/a` y `homeworld: null` |
 
 ### Evidencias visuales del contrato
 
@@ -152,7 +163,7 @@ Las verificaciones automatizadas se ejecutan con:
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-La suite contiene **20 pruebas**: mappers, formatos, comportamiento de los tres ViewModels y cuatro casos del Bonus C con `FakeRepository` (`Success`, `Empty`, `Error` y reintento). La instalación, navegación y comportamiento de red se validaron además en un Nubia NX721J con Android 15; los resultados observados están en `ANALISIS.md`.
+La suite contiene **27 pruebas**: se conservan las 20 originales y se añaden 7 para mappers de los cuatro recursos y el flujo compartido de catálogo (paginación sin duplicados, estado vacío y error). La versión académica fue validada en un Nubia NX721J con Android 15; la expansión todavía requiere validación manual en dispositivo y no se presenta como probada físicamente.
 
 ## Documentación académica
 
@@ -160,3 +171,4 @@ La suite contiene **20 pruebas**: mappers, formatos, comportamiento de los tres 
 - [`ANALISIS.md`](ANALISIS.md): experimentos E1–E6 y Bonus C.
 - [`GUIA_SUSTENTACION.md`](GUIA_SUSTENTACION.md): preguntas, código real y guion del video.
 - [`AUDITORIA.md`](AUDITORIA.md): rúbrica, penalizaciones y evidencias pendientes.
+- [`EXPANSION.md`](EXPANSION.md): contrato, decisiones, arquitectura, pruebas y guía manual de la Fase 4.
