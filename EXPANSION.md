@@ -4,7 +4,7 @@
 
 La Fase 4 amplía la aplicación desde personajes y películas hasta las seis categorías públicas de SWAPI. Se añadieron planetas, naves espaciales, vehículos y especies. Cada módulo ofrece listado, búsqueda explícita en servidor, paginación, detalle, estados de carga/vacío/error y reintento. No se añadieron imágenes, APIs, persistencia ni dependencias.
 
-La versión académica anterior permanece en `main` y en la etiqueta `v1.0.0-taller`. El desarrollo vive exclusivamente en `feat/universe-expansion`.
+La versión académica anterior permanece protegida por la etiqueta `v1.0.0-taller`. La ampliación se desarrolló incrementalmente en `feat/universe-expansion` antes de su publicación definitiva.
 
 ## Contrato verificado
 
@@ -28,27 +28,40 @@ Los DTO conservan los tipos JSON. Los mappers recortan espacios, convierten `unk
 - `VehiculosDataSource`
 - `EspeciesDataSource`
 
-Una única instancia de `StarWarsRepository` implementa esos contratos y `AppContainer` la entrega con el tipo mínimo que necesita cada ViewModel. Esto mantiene la inyección manual y evita repositorios duplicados.
+Una única instancia de `StarWarsRepository` implementa esos contratos y `AppContainer` la entrega con el tipo mínimo que necesita cada ViewModel. Esto mantiene la inyección manual y evita repositorios duplicados. `NombresRecursosDataSource` expone únicamente la resolución de nombres, sin obligar a los ViewModels a depender del Repository concreto.
 
 `CatalogoViewModel<T>` reúne el comportamiento común: primera página, búsqueda, paginación sin duplicados, protección frente a peticiones simultáneas, conservación de datos ante error de página, cancelación de operaciones antiguas y reintento. Los cuatro ViewModels concretos solo conectan su contrato y su tipo de dominio. Los `StateFlow` públicos son de solo lectura y los `MutableStateFlow` permanecen privados.
 
 ## Navegación relacionada
 
-Las relaciones se guardan como ids extraídos de las URLs. La aplicación no resuelve todas las relaciones al abrir un detalle: muestra accesos y solicita el recurso únicamente cuando el usuario pulsa uno. Esto evita consultas masivas y el problema N+1.
+Las relaciones conservan ids extraídos de las URLs, pero muestran nombres reales consultados en SWAPI. `RelacionesViewModel` carga cada nombre como estado independiente; un fallo secundario no oculta el detalle ni los nombres exitosos y puede reintentarse individualmente.
 
 - Personaje → planeta, especies, vehículos, naves y películas.
 - Planeta → residentes y películas.
 - Nave/vehículo → pilotos y películas.
 - Especie → planeta, personajes y películas.
 
-Las películas relacionadas abren el catálogo existente, porque esta fase no define un detalle individual de película.
+Las películas relacionadas abren el catálogo existente filtrado por sus ids reales y ordenado por episodio. No se implementó el detalle individual de película porque era opcional y el catálogo filtrado resuelve el requisito sin ampliar innecesariamente la arquitectura.
+
+## Caché y concurrencia
+
+`CacheNombresRecursos` mantiene hasta 160 nombres en memoria mediante una política LRU. La clave combina `TipoRecurso` e id, por lo que `PERSONA/1` y `PLANETA/1` nunca colisionan. Los listados, búsquedas y detalles registran los nombres que ya recibieron de SWAPI.
+
+Un `Mutex` protege la caché y el mapa de solicitudes activas. Si dos coroutines piden simultáneamente el mismo recurso, ambas esperan el mismo `CompletableDeferred` y solo se realiza una llamada. Un `Semaphore` limita a cuatro las resoluciones de nombres concurrentes. La cancelación se relanza y los fallos no se almacenan, permitiendo reintentos posteriores. La caché vive únicamente durante el proceso: no usa Room, archivos ni otras formas de persistencia.
+
+## Presentación e idioma
+
+Las relaciones usan tarjetas oscuras compactas con indicador de navegación. Las secciones con más de cuatro elementos son desplegables y muestran su cantidad. `FormatosUniverso.kt` centraliza traducciones seguras de colores, climas, terrenos, clasificaciones, designaciones y tipos frecuentes, además de números y unidades. Los nombres propios, modelos y fabricantes permanecen sin traducir.
 
 ## Pruebas automatizadas
 
-Se conservaron las 20 pruebas anteriores y se añadieron 7:
+Se conservaron las 27 pruebas anteriores y la suite alcanzó 40 pruebas. Las nuevas verifican:
 
-- Mappers: rangos y ids de naves; espacios y `none` de vehículos; planeta nulo y `n/a` de especies; miles y `unknown` de planetas.
-- ViewModel: paginación sin ids duplicados, búsqueda vacía y error recuperable.
+- Reutilización de caché, claves por tipo e id y solicitudes concurrentes deduplicadas.
+- Propagación de cancelación, fallos parciales de relaciones y recuperación mediante reintento.
+- Reutilización de nombres obtenidos en listados sin pedir un detalle completo.
+- Filtrado y orden por episodio de películas relacionadas.
+- Traducciones, valores especiales, rangos, separadores y unidades.
 
 Comando final obligatorio:
 
@@ -56,11 +69,13 @@ Comando final obligatorio:
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-Resultado real del 1 de diciembre de 2026: `BUILD SUCCESSFUL`; **27 pruebas**, 0 fallos y 0 errores; `assembleDebug` correcto; `lintDebug` correcto. Lint informó 20 advertencias no bloqueantes ya presentes (versiones disponibles, colores de plantilla sin uso y una etiqueta redundante del manifiesto); no se cambiaron dependencias ni recursos fuera del alcance para silenciarlas.
+Resultado final real del 4 de diciembre de 2026: `BUILD SUCCESSFUL`; **40 pruebas**, 0 fallos y 0 errores; `assembleDebug` correcto; `lintDebug` correcto. Lint informó 20 advertencias no bloqueantes preexistentes relacionadas con versiones disponibles, colores de plantilla sin uso y una etiqueta redundante del manifiesto.
 
 ## Pruebas físicas comprobadas
 
 Hasta este cierre no se han reportado pruebas físicas realizadas sobre los cuatro módulos nuevos ni sobre la Home ampliada. Las comprobaciones físicas documentadas en `README.md` y `ANALISIS.md` corresponden a la versión académica anterior, no a esta expansión. Por tanto, no se declara como exitosa ninguna validación manual de la Fase 4.
+
+Se comprobó ADB el 4 de diciembre de 2026, pero la lista de dispositivos estaba vacía. La APK no se instaló ni se inició en el Nubia durante este cierre.
 
 ## Validación manual pendiente
 
@@ -86,6 +101,6 @@ Estas comprobaciones requieren Android Studio o un dispositivo y no se declaran 
 
 Sin formar parte de la implementación actual, quedan registradas para una fase posterior:
 
-- Resolver bajo demanda los nombres reales de los recursos relacionados, evitando consultas N+1.
-- Incorporar una caché temporal exclusivamente en memoria para reutilizar relaciones ya consultadas, sin persistencia local.
-- Mejorar la presentación visual de categorías, tarjetas y relaciones sin añadir recursos gráficos externos ni afectar la arquitectura.
+- Evaluar un detalle individual de película si se necesita navegar a reparto, planetas y vehículos desde cada episodio.
+- Añadir pruebas instrumentadas de accesibilidad y adaptación visual en varios tamaños de pantalla.
+- Incorporar capturas reales de la versión ampliada después de su validación física.

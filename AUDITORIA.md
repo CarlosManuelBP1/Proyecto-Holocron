@@ -41,11 +41,31 @@ La evidencia disponible respalda todos los comportamientos obligatorios. Los pun
 | Sin instrumentos temporales | búsqueda de símbolos E4/E6 | Botón 17, método secuencial y medidor retirados |
 | Sin archivos locales o credenciales | `.gitignore` y archivos versionados | `local.properties`, builds, claves y cachés excluidos |
 
+## Auditoría de la versión ampliada
+
+Esta sección no modifica la calificación ni las evidencias académicas anteriores.
+
+| Requisito de expansión | Evidencia técnica | Estado |
+|---|---|---|
+| Nombres reales relacionados | `NombresRecursosDataSource`, `RelacionesViewModel` y consultas por tipo/id | Implementado |
+| Sin detalle completo para resolver personas | El resolvedor usa `api.getPersonaje(id).name` directamente | Implementado |
+| Caché temporal limitada | LRU de 160 entradas, solo en memoria | Implementado |
+| Clave sin colisiones | `ClaveRecurso(tipo, id)` | Implementado |
+| Solicitudes concurrentes duplicadas | Mapa de `CompletableDeferred` protegido por `Mutex` | Implementado |
+| Concurrencia limitada | `Semaphore(4)` | Implementado |
+| Fallos secundarios | Estado y reintento por relación; el detalle principal permanece visible | Implementado |
+| Películas relacionadas | Consulta por ids reales y orden en Repository | Implementado |
+| Idioma y formatos | `FormatosUniverso.kt`, sin traducir nombres propios | Implementado |
+| Persistencia local | No se añadió Room, archivos ni base de datos | Cumplido |
+| Pruebas | 40 pruebas, 0 fallos y 0 errores | Exitoso |
+| Compilación y Lint | `assembleDebug` y `lintDebug` | Exitosos; 20 advertencias no bloqueantes preexistentes |
+| Dispositivo físico | No hay validación manual confirmada de la ampliación | Pendiente |
+
 ## Evidencias pendientes o privadas
 
 - E1 ya dispone de capturas del error y de la lista recuperada.
 - No se localizaron dentro de `screenshots/` las capturas visuales anunciadas para conservación y recuperación de E2; existen Logcat sanitizado y confirmación manual.
 - Las capturas originales de Logcat con serial permanecen locales y excluidas; las copias sanitizadas sí se versionan.
 - Las capturas de navegador para `people/17/` y `people/?search=xyz` ya están disponibles.
-- El video de máximo tres minutos está guionizado, pero no grabado.
-- `feat/testing-delivery` no debe fusionarse a `main` hasta la revisión del estudiante.
+- El video académico fue preparado para la versión respaldada por `v1.0.0-taller`; cualquier demostración de la ampliación debe identificarse como versión 2.0.
+- Las capturas existentes son históricas y no deben presentarse como evidencia visual de la ampliación.

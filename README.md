@@ -1,6 +1,6 @@
 # Holocrón Galáctico
 
-Proyecto académico Android en Kotlin y Jetpack Compose. La versión académica está protegida por la etiqueta `v1.0.0-taller`. La rama de expansión añade un explorador de las seis categorías de SWAPI sin alterar la arquitectura ni los experimentos originales.
+Proyecto Android en Kotlin y Jetpack Compose. La versión académica está protegida por la etiqueta `v1.0.0-taller`; la versión ampliada 2.0 convierte el proyecto en un explorador de las seis categorías de SWAPI sin alterar los experimentos originales.
 
 ## Funcionalidades implementadas
 
@@ -16,7 +16,10 @@ Proyecto académico Android en Kotlin y Jetpack Compose. La versión académica 
 - ViewModels desacoplados mediante `StarWarsDataSource` y pruebas con `FakeRepository`.
 - Catálogos de planetas, naves, vehículos y especies con listado, búsqueda en servidor, paginación, detalle, vacío, error y reintento.
 - Home de dos columnas con accesos a las seis categorías.
-- Navegación relacionada por ids reales: personajes, planetas, especies, vehículos, naves y archivo de películas.
+- Navegación relacionada por ids reales con nombres obtenidos de SWAPI para personajes, planetas, especies, vehículos, naves y películas.
+- Caché LRU temporal en memoria, segura ante concurrencia, que evita repetir resoluciones de nombres y separa claves por tipo e id.
+- Películas relacionadas filtradas por los ids del recurso y ordenadas por episodio.
+- Tarjetas compactas y secciones desplegables para relaciones numerosas; traducciones centralizadas de descripciones y unidades comunes.
 - Contratos pequeños (`PlanetasDataSource`, `NavesDataSource`, `VehiculosDataSource` y `EspeciesDataSource`) para evitar una interfaz monolítica.
 
 ## Arquitectura
@@ -26,7 +29,7 @@ La aplicación usa MVVM y una arquitectura en capas:
 - `data/remote`: contrato Retrofit y DTO que representan el JSON de SWAPI.
 - `data/mapper`: conversión segura entre DTO y modelos usados por la app.
 - `data/model`: modelos de dominio independientes de Compose.
-- `data/repository`: interfaz `StarWarsDataSource` y Repository real con paginación, ordenamiento y detalle concurrente.
+- `data/repository`: contratos segregados, Repository real, caché de nombres, paginación, ordenamiento y concurrencia estructurada.
 - `ui`: pantallas Compose, estados inmutables y ViewModels.
 - `di`: contenedor de dependencias manual compartido por las factories.
 
@@ -46,8 +49,13 @@ com.sta.holocron
     ├── format
     ├── home
     ├── navigation
+    ├── naves
     ├── peliculas
     ├── personajes
+    ├── planetas
+    ├── especies
+    ├── universo
+    ├── vehiculos
     └── theme
 ```
 
@@ -70,6 +78,12 @@ Retrofit, Coroutines y Navigation conservan las versiones del taller. Las cuatro
 2. Esperar la sincronización de Gradle.
 3. Seleccionar un emulador o dispositivo con Android 8.0 (API 26) o superior.
 4. Ejecutar la configuración `app`.
+
+También se puede instalar el APK generado con:
+
+```powershell
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
 
 El proyecto no requiere claves: consume la API pública de SWAPI y solo declara el permiso `INTERNET`.
 
@@ -163,7 +177,7 @@ Las verificaciones automatizadas se ejecutan con:
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-La suite contiene **27 pruebas**: se conservan las 20 originales y se añaden 7 para mappers de los cuatro recursos y el flujo compartido de catálogo (paginación sin duplicados, estado vacío y error). La versión académica fue validada en un Nubia NX721J con Android 15; la expansión todavía requiere validación manual en dispositivo y no se presenta como probada físicamente.
+La suite contiene **40 pruebas**: conserva las 20 académicas y cubre además los cuatro módulos, caché por tipo e id, reutilización y deduplicación concurrente, cancelación, fallos parciales, reintentos, películas relacionadas y formatos en español. La versión académica fue validada en un Nubia NX721J con Android 15; la versión ampliada todavía requiere validación manual y no se presenta como probada físicamente.
 
 ## Documentación académica
 

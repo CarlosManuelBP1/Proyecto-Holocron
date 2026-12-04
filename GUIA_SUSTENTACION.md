@@ -2,6 +2,8 @@
 
 Los números de línea corresponden al commit del Bonus C. Conviene explicar las ideas con palabras propias y usar el código como apoyo, no memorizarlo literalmente.
 
+La primera parte de esta guía corresponde a la versión académica `v1.0.0-taller`. La sección “Versión ampliada” describe las mejoras posteriores y no debe confundirse con los requisitos o evidencias originales del taller.
+
 ## 1. ¿Cuál es el recorrido completo de Cargar más?
 
 **Explicación sencilla.** El botón avisa al ViewModel. Este comprueba que exista otra página y que no haya una carga en curso, pide la página siguiente, elimina ids repetidos y publica un estado nuevo. Compose observa ese estado y redibuja la lista.
@@ -165,6 +167,32 @@ El ViewModel conoce capacidades, no una clase concreta. Producción usa `StarWar
 
 Extracción de ids, eliminación de comas de miles y conversión de `unknown` a `null`. Esto protege las reglas más propensas a errores de formato.
 
+## Versión ampliada — preguntas de sustentación
+
+### ¿Cómo evita la caché confundir una persona y un planeta con id 1?
+
+La clave no es solamente el número: usa `ClaveRecurso(tipo, id)`. Por eso `PERSONA/1` y `PLANETA/1` son entradas independientes. La prueba de separación por tipo demuestra esta condición.
+
+### ¿Cómo se evitan dos peticiones simultáneas para el mismo nombre?
+
+La primera coroutine registra un `CompletableDeferred` en un mapa protegido por `Mutex`. Las siguientes encuentran esa solicitud y esperan el mismo resultado. Al finalizar se retira del mapa; los éxitos pasan a la caché LRU y los fallos quedan disponibles para reintento.
+
+### ¿Por qué se limita la concurrencia a cuatro resoluciones?
+
+Una sección puede contener muchos residentes o pilotos. `Semaphore(4)` evita disparar todas las llamadas al mismo tiempo, reduce presión sobre SWAPI y mantiene concurrencia estructurada sin volver secuencial toda la carga.
+
+### ¿Qué pasa si falla solamente un nombre relacionado?
+
+Cada relación tiene su propio estado. El detalle principal y los nombres exitosos siguen visibles; la tarjeta fallida ofrece reintento. `CancellationException` no se convierte en error: se propaga para respetar el ciclo de vida.
+
+### ¿Cómo se muestran únicamente las películas relacionadas?
+
+La navegación transporta el conjunto de ids reales. `PeliculasViewModel` solicita al Repository solo esos ids, y el Repository transforma y ordena las respuestas por episodio antes de entregarlas a Compose.
+
+### ¿Dónde se traducen los valores descriptivos?
+
+`FormatosUniverso.kt` centraliza equivalencias conocidas, valores especiales, rangos y unidades. Los Composables solo solicitan el texto presentable; los nombres propios, modelos y fabricantes no se traducen.
+
 ## Guion del video obligatorio — máximo 3 minutos
 
 ### 0:00–0:20 — Presentación
@@ -193,4 +221,4 @@ Mostrar `ANALISIS.md`: E1/E2, 404, rotación con una sola petición y dos series
 
 Mostrar las 20 pruebas y explicar `FakeRepository`: “Los ViewModels dependen de una interfaz, por eso pruebo Success, Empty, Error y reintento sin internet real”. Cerrar con el resultado de compilación y Lint.
 
-No afirmar que el video está grabado hasta realizar y revisar la grabación.
+Este guion describe la demostración académica. Para presentar la versión ampliada, añadir después una sección identificada como “Versión 2.0” con las seis categorías, relaciones por nombre y caché; no reutilizar capturas antiguas como evidencia de esa ampliación.
