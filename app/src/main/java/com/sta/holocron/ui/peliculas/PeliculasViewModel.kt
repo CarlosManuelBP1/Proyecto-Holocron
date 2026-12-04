@@ -19,18 +19,20 @@ class PeliculasViewModel(
     private val _uiState = MutableStateFlow<PeliculasUiState>(PeliculasUiState.Loading)
     val uiState: StateFlow<PeliculasUiState> = _uiState.asStateFlow()
 
-    init {
-        cargarPeliculas()
-    }
+    private var idsActuales: Set<Int>? = null
+    private var iniciado = false
 
     fun reintentar() {
-        cargarPeliculas()
+        cargarPeliculas(idsActuales, forzar = true)
     }
 
-    private fun cargarPeliculas() {
+    fun cargarPeliculas(ids: Set<Int>? = null, forzar: Boolean = false) {
+        if (!forzar && iniciado && ids == idsActuales) return
+        iniciado = true
+        idsActuales = ids
         _uiState.value = PeliculasUiState.Loading
         viewModelScope.launch {
-            _uiState.value = repository.obtenerPeliculas().fold(
+            _uiState.value = repository.obtenerPeliculas(ids).fold(
                 onSuccess = PeliculasUiState::Success,
                 onFailure = { PeliculasUiState.Error(it.aMensajeUsuario()) },
             )

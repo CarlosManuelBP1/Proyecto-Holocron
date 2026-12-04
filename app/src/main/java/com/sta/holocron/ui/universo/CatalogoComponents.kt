@@ -1,5 +1,6 @@
 package com.sta.holocron.ui.universo
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sta.holocron.data.model.ReferenciaRecurso
 import com.sta.holocron.ui.components.EmptyView
 import com.sta.holocron.ui.components.ErrorView
 import com.sta.holocron.ui.components.HolocronTopBar
@@ -192,16 +198,68 @@ fun BloqueDetalle(nombre: String, campos: List<Pair<String, String?>>) {
 @Composable
 fun SeccionRelaciones(
     titulo: String,
-    relaciones: List<Pair<String, () -> Unit>>,
+    relaciones: List<ReferenciaRecurso>,
+    onAbrir: (ReferenciaRecurso) -> Unit,
+    viewModel: RelacionesViewModel = viewModel(factory = RelacionesViewModel.Factory),
 ) {
     if (relaciones.isEmpty()) return
+    val estados by viewModel.uiState.collectAsStateWithLifecycle()
+    val expandible = relaciones.size > 4
+    var expandida by rememberSaveable(titulo) { mutableStateOf(!expandible) }
+    LaunchedEffect(relaciones) { viewModel.cargar(relaciones) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        relaciones.forEach { (etiqueta, accion) ->
-            Button(onClick = accion, modifier = Modifier.fillMaxWidth()) { Text(etiqueta) }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "$titulo (${relaciones.size})",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (expandible) {
+                TextButton(onClick = { expandida = !expandida }) {
+                    Text(if (expandida) "Ocultar" else "Mostrar")
+                }
+            }
+        }
+        if (expandida) relaciones.forEach { referencia ->
+            val estado = estados[referencia.clave] ?: NombreRecursoUiState.Loading
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onAbrir(referencia) },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    when (estado) {
+                        NombreRecursoUiState.Loading -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.padding(end = 12.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Text("Consultando nombre…", modifier = Modifier.weight(1f))
+                        }
+                        is NombreRecursoUiState.Success -> Text(
+                            estado.nombre,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        NombreRecursoUiState.Error -> {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Nombre no disponible")
+                                TextButton(onClick = { viewModel.reintentar(referencia) }) {
+                                    Text("Reintentar")
+                                }
+                            }
+                        }
+                    }
+                    IndicadorNavegacion(modifier = Modifier.padding(start = 8.dp))
+                }
+            }
         }
     }
 }

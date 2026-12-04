@@ -14,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,12 +28,19 @@ import com.sta.holocron.ui.format.formatearFechaEstreno
 @Composable
 fun PeliculasScreen(
     onVolver: () -> Unit,
+    idsRelacionados: Set<Int>? = null,
     viewModel: PeliculasViewModel = viewModel(factory = PeliculasViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(idsRelacionados) { viewModel.cargarPeliculas(idsRelacionados) }
 
     Scaffold(
-        topBar = { HolocronTopBar("Películas", onVolver) },
+        topBar = {
+            HolocronTopBar(
+                if (idsRelacionados == null) "Películas" else "Películas relacionadas",
+                onVolver,
+            )
+        },
     ) { innerPadding ->
         when (val current = state) {
             PeliculasUiState.Loading -> LoadingView(Modifier.padding(innerPadding))

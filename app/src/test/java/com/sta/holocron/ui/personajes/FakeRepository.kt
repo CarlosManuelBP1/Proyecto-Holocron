@@ -32,6 +32,6 @@ class FakeRepository(
     override suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> =
         Result.failure(UnsupportedOperationException("Detalle no configurado en FakeRepository"))
 
-    override suspend fun obtenerPeliculas(): Result<List<Pelicula>> =
+    override suspend fun obtenerPeliculas(ids: Set<Int>?): Result<List<Pelicula>> =
         Result.failure(UnsupportedOperationException("Películas no configuradas en FakeRepository"))
 }

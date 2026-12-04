@@ -9,5 +9,5 @@ interface StarWarsDataSource {
     suspend fun obtenerPersonajes(pagina: Int): Result<PaginaPersonajes>
     suspend fun buscarPersonajes(texto: String): Result<List<Personaje>>
     suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje>
-    suspend fun obtenerPeliculas(): Result<List<Pelicula>>
+    suspend fun obtenerPeliculas(ids: Set<Int>? = null): Result<List<Pelicula>>
 }

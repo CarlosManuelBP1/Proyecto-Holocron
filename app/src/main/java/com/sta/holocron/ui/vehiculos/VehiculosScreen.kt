@@ -7,11 +7,16 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sta.holocron.data.model.Vehiculo
+import com.sta.holocron.data.model.ReferenciaRecurso
+import com.sta.holocron.data.model.TipoRecurso
 import com.sta.holocron.ui.universo.BloqueDetalle
 import com.sta.holocron.ui.universo.CatalogoScreen
 import com.sta.holocron.ui.universo.DetalleCatalogoScreen
 import com.sta.holocron.ui.universo.TarjetaCatalogo
 import com.sta.holocron.ui.universo.SeccionRelaciones
+import com.sta.holocron.ui.format.formatearMedidaUniverso
+import com.sta.holocron.ui.format.formatearNumeroUniverso
+import com.sta.holocron.ui.format.traducirDescripcion
 
 @Composable
 fun VehiculosScreen(onVolver: () -> Unit, onDetalle: (Int) -> Unit, viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory)) {
@@ -27,7 +32,7 @@ fun VehiculoDetalleScreen(
     id: Int,
     onVolver: () -> Unit,
     onPersonaje: (Int) -> Unit,
-    onPeliculas: () -> Unit,
+    onPeliculas: (Set<Int>) -> Unit,
     viewModel: VehiculosViewModel = viewModel(factory = VehiculosViewModel.Factory),
 ) {
     val state by viewModel.detalleState.collectAsStateWithLifecycle()
@@ -35,13 +40,24 @@ fun VehiculoDetalleScreen(
     DetalleCatalogoScreen("Detalle del vehículo", state, onVolver, viewModel::reintentarDetalle) {
         Column {
             BloqueDetalle(it.nombre, listOf(
-            "Modelo" to it.modelo, "Fabricante" to it.fabricante, "Clase" to it.clase,
-            "Longitud (m)" to it.longitud, "Velocidad atmosférica" to it.velocidad,
-            "Tripulación" to it.tripulacion, "Pasajeros" to it.pasajeros,
-            "Carga (kg)" to it.capacidadCarga, "Coste (créditos)" to it.coste,
+            "Modelo" to it.modelo, "Fabricante" to it.fabricante, "Clase" to traducirDescripcion(it.clase),
+            "Longitud" to formatearMedidaUniverso(it.longitud, "m"),
+            "Velocidad atmosférica" to formatearMedidaUniverso(it.velocidad, "km/h"),
+            "Tripulación" to formatearNumeroUniverso(it.tripulacion),
+            "Pasajeros" to formatearNumeroUniverso(it.pasajeros),
+            "Capacidad de carga" to formatearMedidaUniverso(it.capacidadCarga, "kg"),
+            "Coste" to formatearMedidaUniverso(it.coste, "créditos"),
             ))
-            SeccionRelaciones("Pilotos", it.pilotosIds.map { piloto -> "Personaje #$piloto" to { onPersonaje(piloto) } })
-            SeccionRelaciones("Películas", if (it.peliculasIds.isEmpty()) emptyList() else listOf("Ver películas relacionadas" to onPeliculas))
+            SeccionRelaciones(
+                "Pilotos",
+                it.pilotosIds.map { piloto -> ReferenciaRecurso(TipoRecurso.PERSONA, piloto) },
+                onAbrir = { referencia -> onPersonaje(referencia.id) },
+            )
+            SeccionRelaciones(
+                "Películas",
+                it.peliculasIds.map { pelicula -> ReferenciaRecurso(TipoRecurso.PELICULA, pelicula) },
+                onAbrir = { _ -> onPeliculas(it.peliculasIds.toSet()) },
+            )
         }
     }
 }

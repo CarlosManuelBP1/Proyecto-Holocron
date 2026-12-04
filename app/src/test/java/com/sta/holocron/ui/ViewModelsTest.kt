@@ -5,6 +5,8 @@ import com.sta.holocron.data.remote.dto.PageDto
 import com.sta.holocron.data.remote.dto.PeliculaDto
 import com.sta.holocron.data.remote.dto.PersonajeDto
 import com.sta.holocron.data.remote.dto.PlanetaDto
+import com.sta.holocron.data.model.ReferenciaRecurso
+import com.sta.holocron.data.model.TipoRecurso
 import com.sta.holocron.data.repository.StarWarsRepository
 import com.sta.holocron.ui.detalle.DetalleUiState
 import com.sta.holocron.ui.detalle.DetalleViewModel
@@ -118,14 +120,49 @@ class ViewModelsTest {
     @Test
     fun `peliculas se exponen ordenadas por episodio`() = runTest {
         val viewModel = PeliculasViewModel(StarWarsRepository(FakeApi()))
+        viewModel.cargarPeliculas()
         advanceUntilIdle()
 
         val estado = viewModel.uiState.value as PeliculasUiState.Success
         assertEquals(listOf(1, 4, 6), estado.peliculas.map { it.episodio })
     }
 
+    @Test
+    fun `peliculas relacionadas se filtran por ids y conservan el orden`() = runTest {
+        val viewModel = PeliculasViewModel(StarWarsRepository(FakeApi()))
+        viewModel.cargarPeliculas(setOf(6, 1))
+        advanceUntilIdle()
+
+        val estado = viewModel.uiState.value as PeliculasUiState.Success
+        assertEquals(listOf(1, 6), estado.peliculas.map { it.episodio })
+    }
+
+    @Test
+    fun `listado alimenta cache y evita pedir detalle para resolver nombre`() = runTest {
+        val api = FakeApi()
+        val repository = StarWarsRepository(api)
+        repository.obtenerPersonajes(1)
+
+        val nombre = repository.resolverNombre(ReferenciaRecurso(TipoRecurso.PERSONA, 1))
+
+        assertEquals("Luke", nombre.getOrThrow())
+        assertEquals(0, api.solicitudesDetalle)
+    }
+
+    @Test
+    fun `fallo de pelicula relacionada no bloquea el detalle principal`() = runTest {
+        val repository = StarWarsRepository(FakeApi(fallarPelicula = true))
+
+        val detalle = repository.obtenerDetalle(1).getOrThrow()
+
+        assertEquals("Luke Skywalker", detalle.nombre)
+        assertEquals(listOf(""), detalle.peliculas)
+        assertEquals(listOf(1), detalle.peliculasIds)
+    }
+
     private class FakeApi(
         private var fallarPagina2UnaVez: Boolean = false,
+        private val fallarPelicula: Boolean = false,
     ) : StarWarsApiService {
         var solicitudesPagina2 = 0
         var solicitudesDetalle = 0
@@ -177,7 +214,10 @@ class ViewModelsTest {
             results = listOf(pelicula(6), pelicula(1), pelicula(4)),
         )
 
-        override suspend fun getPelicula(id: Int): PeliculaDto = pelicula(id)
+        override suspend fun getPelicula(id: Int): PeliculaDto {
+            if (fallarPelicula) throw java.io.IOException("Película no disponible")
+            return pelicula(id)
+        }
 
         override suspend fun getPlanetas(page: Int) = error("No usado")
         override suspend fun buscarPlanetas(texto: String) = error("No usado")

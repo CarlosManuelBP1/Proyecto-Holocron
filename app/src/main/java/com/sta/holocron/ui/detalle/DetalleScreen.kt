@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sta.holocron.data.model.DetallePersonaje
+import com.sta.holocron.data.model.ReferenciaRecurso
+import com.sta.holocron.data.model.TipoRecurso
 import com.sta.holocron.ui.components.ErrorView
 import com.sta.holocron.ui.components.HolocronTopBar
 import com.sta.holocron.ui.components.LoadingView
@@ -39,7 +41,7 @@ fun DetalleScreen(
     onEspecie: (Int) -> Unit,
     onVehiculo: (Int) -> Unit,
     onNave: (Int) -> Unit,
-    onPeliculas: () -> Unit,
+    onPeliculas: (Set<Int>) -> Unit,
     viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -79,7 +81,7 @@ private fun DetalleContent(
     onEspecie: (Int) -> Unit,
     onVehiculo: (Int) -> Unit,
     onNave: (Int) -> Unit,
-    onPeliculas: () -> Unit,
+    onPeliculas: (Set<Int>) -> Unit,
 ) {
     LazyColumn(
         modifier = modifier
@@ -124,31 +126,38 @@ private fun DetalleContent(
         }
         items(detalle.peliculas) { titulo ->
             Text(
-                text = "• $titulo",
+                text = "• ${textoPresentable(titulo)}",
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
         item {
             SeccionRelaciones(
                 "Planeta natal",
-                detalle.planetaNatalId?.let { planeta -> listOf("Abrir ${detalle.planetaNatal}" to { onPlaneta(planeta) }) }
+                detalle.planetaNatalId?.let { listOf(ReferenciaRecurso(TipoRecurso.PLANETA, it, detalle.planetaNatal)) }
                     ?: emptyList(),
+                onAbrir = { onPlaneta(it.id) },
             )
             SeccionRelaciones(
                 "Especies",
-                detalle.especiesIds.map { especie -> "Especie #$especie" to { onEspecie(especie) } },
+                detalle.especiesIds.map { ReferenciaRecurso(TipoRecurso.ESPECIE, it) },
+                onAbrir = { onEspecie(it.id) },
             )
             SeccionRelaciones(
                 "Vehículos",
-                detalle.vehiculosIds.map { vehiculo -> "Vehículo #$vehiculo" to { onVehiculo(vehiculo) } },
+                detalle.vehiculosIds.map { ReferenciaRecurso(TipoRecurso.VEHICULO, it) },
+                onAbrir = { onVehiculo(it.id) },
             )
             SeccionRelaciones(
                 "Naves",
-                detalle.navesIds.map { nave -> "Nave #$nave" to { onNave(nave) } },
+                detalle.navesIds.map { ReferenciaRecurso(TipoRecurso.NAVE, it) },
+                onAbrir = { onNave(it.id) },
             )
             SeccionRelaciones(
-                "Archivo de películas",
-                if (detalle.peliculasIds.isEmpty()) emptyList() else listOf("Ver todas las películas" to onPeliculas),
+                "Películas relacionadas",
+                detalle.peliculasIds.mapIndexed { indice, idPelicula ->
+                    ReferenciaRecurso(TipoRecurso.PELICULA, idPelicula, detalle.peliculas.getOrNull(indice))
+                },
+                onAbrir = { onPeliculas(detalle.peliculasIds.toSet()) },
             )
         }
         item { HorizontalDivider(Modifier.padding(vertical = 16.dp)) }

@@ -5,6 +5,7 @@ import com.sta.holocron.data.model.Nave
 import com.sta.holocron.data.model.PaginaRecursos
 import com.sta.holocron.data.model.Planeta
 import com.sta.holocron.data.model.Vehiculo
+import com.sta.holocron.data.model.ReferenciaRecurso
 
 interface PlanetasDataSource {
     suspend fun obtenerPlanetas(pagina: Int): Result<PaginaRecursos<Planeta>>
@@ -28,4 +29,11 @@ interface EspeciesDataSource {
     suspend fun obtenerEspecies(pagina: Int): Result<PaginaRecursos<Especie>>
     suspend fun buscarEspecies(texto: String): Result<List<Especie>>
     suspend fun obtenerEspecie(id: Int): Result<Especie>
+}
+
+interface NombresRecursosDataSource {
+    suspend fun resolverNombre(
+        referencia: ReferenciaRecurso,
+        forzar: Boolean = false,
+    ): Result<String>
 }

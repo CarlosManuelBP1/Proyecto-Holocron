@@ -22,7 +22,7 @@ import com.sta.holocron.ui.vehiculos.VehiculosScreen
 private object Rutas {
     const val HOME = "home"
     const val PERSONAJES = "personajes"
-    const val PELICULAS = "peliculas"
+    const val PELICULAS = "peliculas?ids={ids}"
     const val DETALLE = "detalle/{id}"
     const val PLANETAS = "planetas"
     const val PLANETA = "planeta/{id}"
@@ -38,6 +38,8 @@ private object Rutas {
     fun nave(id: Int) = "nave/$id"
     fun vehiculo(id: Int) = "vehiculo/$id"
     fun especie(id: Int) = "especie/$id"
+    fun peliculas(ids: Set<Int>? = null): String =
+        ids?.takeIf { it.isNotEmpty() }?.sorted()?.joinToString(",", prefix = "peliculas?ids=") ?: "peliculas"
 }
 
 @Composable
@@ -51,7 +53,7 @@ fun HolocronNavHost() {
         composable(Rutas.HOME) {
             HomeScreen(
                 onPersonajes = { navController.navigate(Rutas.PERSONAJES) },
-                onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                onPeliculas = { navController.navigate(Rutas.peliculas()) },
                 onPlanetas = { navController.navigate(Rutas.PLANETAS) },
                 onNaves = { navController.navigate(Rutas.NAVES) },
                 onVehiculos = { navController.navigate(Rutas.VEHICULOS) },
@@ -77,12 +79,23 @@ fun HolocronNavHost() {
                     onEspecie = { navController.navigate(Rutas.especie(it)) },
                     onVehiculo = { navController.navigate(Rutas.vehiculo(it)) },
                     onNave = { navController.navigate(Rutas.nave(it)) },
-                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                    onPeliculas = { ids -> navController.navigate(Rutas.peliculas(ids)) },
                 )
             }
         }
-        composable(Rutas.PELICULAS) {
-            PeliculasScreen(onVolver = navController::popBackStack)
+        composable(
+            route = Rutas.PELICULAS,
+            arguments = listOf(navArgument("ids") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }),
+        ) { entry ->
+            val ids = entry.arguments?.getString("ids")
+                ?.split(',')
+                ?.mapNotNull(String::toIntOrNull)
+                ?.toSet()
+            PeliculasScreen(onVolver = navController::popBackStack, idsRelacionados = ids)
         }
         composable(Rutas.PLANETAS) {
             PlanetasScreen(
@@ -114,7 +127,7 @@ fun HolocronNavHost() {
                     id = id,
                     onVolver = navController::popBackStack,
                     onPersonaje = { navController.navigate(Rutas.detalle(it)) },
-                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                    onPeliculas = { ids -> navController.navigate(Rutas.peliculas(ids)) },
                 )
             }
         }
@@ -124,7 +137,7 @@ fun HolocronNavHost() {
                     id = id,
                     onVolver = navController::popBackStack,
                     onPersonaje = { navController.navigate(Rutas.detalle(it)) },
-                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                    onPeliculas = { ids -> navController.navigate(Rutas.peliculas(ids)) },
                 )
             }
         }
@@ -134,7 +147,7 @@ fun HolocronNavHost() {
                     id = id,
                     onVolver = navController::popBackStack,
                     onPersonaje = { navController.navigate(Rutas.detalle(it)) },
-                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                    onPeliculas = { ids -> navController.navigate(Rutas.peliculas(ids)) },
                 )
             }
         }
@@ -145,7 +158,7 @@ fun HolocronNavHost() {
                     onVolver = navController::popBackStack,
                     onPlaneta = { navController.navigate(Rutas.planeta(it)) },
                     onPersonaje = { navController.navigate(Rutas.detalle(it)) },
-                    onPeliculas = { navController.navigate(Rutas.PELICULAS) },
+                    onPeliculas = { ids -> navController.navigate(Rutas.peliculas(ids)) },
                 )
             }
         }
